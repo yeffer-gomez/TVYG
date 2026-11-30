@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Estrella de la fila de canales. Con el foco encima el fondo pasa a dorado,
+     así que el icono tiene que oscurecerse o desaparecería. -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_focused="true" android:color="@color/tv_background" />
+    <item android:state_activated="true" android:color="@color/tv_star" />
+    <item android:color="@color/tv_text_secondary" />
+</selector>

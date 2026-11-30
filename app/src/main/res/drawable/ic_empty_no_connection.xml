@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Ilustración de empty state: sin conexión / WiFi caído.
+    Se usa para errores de red.
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="120dp"
+    android:height="120dp"
+    android:viewportWidth="120"
+    android:viewportHeight="120">
+
+    <!-- Círculo decorativo de fondo -->
+    <path
+        android:fillColor="#1C1C21"
+        android:fillAlpha="0.5"
+        android:pathData="M60,60 m-35,0 a35,35 0 1,1 70,0 a35,35 0 1,1 -70,0" />
+
+    <!-- Ondas de WiFi exteriores (rayadas = sin señal) -->
+    <path
+        android:strokeColor="#A8A29E"
+        android:strokeWidth="3"
+        android:strokeLineCap="round"
+        android:pathData="M38,42 A30,30 0 0,1 82,42" />
+    <path
+        android:strokeColor="#A8A29E"
+        android:strokeWidth="3"
+        android:strokeLineCap="round"
+        android:pathData="M44,50 A22,22 0 0,1 76,50" />
+    <path
+        android:strokeColor="#A8A29E"
+        android:strokeWidth="3"
+        android:strokeLineCap="round"
+        android:pathData="M50,58 A14,14 0 0,1 70,58" />
+
+    <!-- Punto central de la antena -->
+    <path
+        android:fillColor="#A8A29E"
+        android:pathData="M60,72 m-4,0 a4,4 0 1,1 8,0 a4,4 0 1,1 -8,0" />
+
+    <!-- Línea de tachado (X grande sobre las ondas) -->
+    <path
+        android:strokeColor="#FF6B6B"
+        android:strokeWidth="4"
+        android:strokeLineCap="round"
+        android:pathData="M38,38 L82,82" />
+    <path
+        android:strokeColor="#FF6B6B"
+        android:strokeWidth="4"
+        android:strokeLineCap="round"
+        android:pathData="M82,38 L38,82" />
+</vector>

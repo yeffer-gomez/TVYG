@@ -1,0 +1,473 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    TV en vivo: mini reproductor arriba y lista de canales debajo, para poder
+    zapear sin salir de la pantalla.
+
+    La raíz es un ConstraintLayout y no un CoordinatorLayout a propósito: el
+    mini reproductor tiene que quedarse anclado, y el comportamiento de scroll
+    de un AppBarLayout lo escondería al recorrer la lista.
+-->
+<androidx.constraintlayout.widget.ConstraintLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/liveRoot"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/tv_background">
+
+    <!-- ─────────────────────────── Barra superior ─────────────────────────── -->
+    <LinearLayout
+        android:id="@+id/topBar"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:minHeight="56dp"
+        android:paddingBottom="6dp"
+        android:orientation="horizontal"
+        android:paddingStart="@dimen/content_padding_horizontal"
+        android:paddingTop="@dimen/content_padding_top"
+        android:paddingEnd="@dimen/content_padding_horizontal"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent">
+
+        <TextView
+            android:id="@+id/screenTitle"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:text="@string/live_tv"
+            android:textAppearance="@style/TextAppearance.TVYG.BrandSerif"
+            android:textColor="@color/tv_text_primary"
+            android:textSize="18sp" />
+
+        <!-- Campo de búsqueda: oculto hasta que se pulsa la lupa, como en la
+             maqueta, donde la barra solo enseña el icono. -->
+        <LinearLayout
+            android:id="@+id/searchField"
+            android:layout_width="0dp"
+            android:layout_height="@dimen/search_field_height"
+            android:layout_weight="1"
+            android:background="@drawable/bg_search_field"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="14dp"
+            android:paddingEnd="6dp"
+            android:visibility="gone">
+
+            <ImageView
+                android:layout_width="@dimen/search_icon_size"
+                android:layout_height="@dimen/search_icon_size"
+                android:contentDescription="@string/search_channel"
+                android:src="@drawable/ic_search"
+                app:tint="@color/tv_text_secondary" />
+
+            <EditText
+                android:id="@+id/searchEditText"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:background="@android:color/transparent"
+                android:gravity="center_vertical"
+                android:hint="@string/search_channel"
+                android:imeOptions="actionSearch"
+                android:inputType="text"
+                android:maxLines="1"
+                android:paddingStart="10dp"
+                android:paddingEnd="4dp"
+                android:textColor="@color/tv_text_primary"
+                android:textColorHint="@color/tv_text_disabled"
+                android:textSize="@dimen/search_text" />
+
+            <ImageView
+                android:id="@+id/clearSearchButton"
+                android:layout_width="@dimen/search_clear_size"
+                android:layout_height="@dimen/search_clear_size"
+                android:background="@drawable/bg_row_arrow"
+                android:clickable="true"
+                android:contentDescription="@string/close"
+                android:focusable="true"
+                android:padding="7dp"
+                android:src="@drawable/ic_close"
+                app:tint="@color/tv_text_secondary" />
+        </LinearLayout>
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/searchButton"
+            style="@style/Widget.Material3.Button.IconButton"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:contentDescription="@string/search_channel"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
+            android:minWidth="0dp"
+            android:minHeight="0dp"
+            app:icon="@drawable/ic_search"
+            app:iconGravity="textStart"
+            app:iconPadding="0dp"
+            app:iconSize="22dp"
+            app:iconTint="@color/tv_text_primary" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/menuButton"
+            style="@style/Widget.Material3.Button.IconButton"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:layout_marginStart="2dp"
+            android:contentDescription="@string/open_menu"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
+            android:minWidth="0dp"
+            android:minHeight="0dp"
+            app:icon="@drawable/ic_more_vert"
+            app:iconGravity="textStart"
+            app:iconPadding="0dp"
+            app:iconSize="22dp"
+            app:iconTint="@color/tv_text_primary" />
+    </LinearLayout>
+
+    <!-- ────────────────────────── Mini reproductor ────────────────────────── -->
+    <FrameLayout
+        android:id="@+id/playerContainer"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:background="@color/black"
+        app:layout_constraintDimensionRatio="H,16:9"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/topBar">
+
+        <androidx.media3.ui.PlayerView
+            android:id="@+id/video"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            app:resize_mode="fit"
+            app:surface_type="surface_view"
+            app:use_controller="false" />
+
+        <!-- Gradiente superior: mejora la legibilidad de los controles del header -->
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="80dp"
+            android:layout_gravity="top"
+            android:background="@drawable/bg_player_gradient"
+            android:clickable="false"
+            android:focusable="false" />
+
+        <ProgressBar
+            android:id="@+id/playerProgress"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:visibility="gone" />
+
+        <!-- Antes de que arranque el primer canal, y tras un fallo definitivo. -->
+        <LinearLayout
+            android:id="@+id/playerPlaceholder"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:gravity="center"
+            android:orientation="vertical">
+
+            <ImageView
+                android:layout_width="44dp"
+                android:layout_height="44dp"
+                android:alpha="0.5"
+                android:contentDescription="@string/channels"
+                android:src="@drawable/ic_live_tv"
+                app:tint="@color/tv_text_secondary" />
+
+            <TextView
+                android:id="@+id/playerPlaceholderText"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:gravity="center"
+                android:text="@string/player_idle"
+                android:textColor="@color/tv_text_secondary"
+                android:textSize="13sp" />
+        </LinearLayout>
+
+        <!-- Solo táctil: en TV se oculta y los controles se quedan siempre a la
+             vista, porque con mando no hay forma de "tocar el vídeo". -->
+        <View
+            android:id="@+id/playerTouchInterceptor"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:background="@android:color/transparent"
+            android:clickable="true"
+            android:focusable="false" />
+
+        <LinearLayout
+            android:id="@+id/playerTopOverlay"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_gravity="top"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:padding="8dp">
+
+            <ImageView
+                android:id="@+id/shareButton"
+                android:layout_width="@dimen/overlay_button_size"
+                android:layout_height="@dimen/overlay_button_size"
+                android:background="@drawable/bg_overlay_button"
+                android:clickable="true"
+                android:contentDescription="@string/share_channel"
+                android:focusable="true"
+                android:nextFocusDown="@id/muteButton"
+                android:padding="7dp"
+                android:src="@drawable/ic_share"
+                app:tint="@color/overlay_icon_tint" />
+
+            <ImageView
+                android:id="@+id/infoButton"
+                android:layout_width="@dimen/overlay_button_size"
+                android:layout_height="@dimen/overlay_button_size"
+                android:layout_marginStart="6dp"
+                android:background="@drawable/bg_overlay_button"
+                android:clickable="true"
+                android:contentDescription="@string/stream_info"
+                android:focusable="true"
+                android:nextFocusDown="@id/muteButton"
+                android:padding="7dp"
+                android:src="@drawable/ic_info"
+                app:tint="@color/overlay_icon_tint" />
+
+            <TextView
+                android:id="@+id/qualityBadge"
+                android:layout_width="wrap_content"
+                android:layout_height="@dimen/overlay_button_size"
+                android:layout_marginStart="6dp"
+                android:background="@drawable/bg_quality_badge"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center"
+                android:minWidth="52dp"
+                android:nextFocusDown="@id/muteButton"
+                android:paddingStart="10dp"
+                android:paddingEnd="10dp"
+                android:textColor="@color/quality_badge_text"
+                android:textSize="12sp"
+                android:textStyle="bold"
+                android:visibility="gone" />
+
+            <Space
+                android:layout_width="0dp"
+                android:layout_height="1dp"
+                android:layout_weight="1" />
+
+            <ImageView
+                android:id="@+id/favoriteButton"
+                android:layout_width="@dimen/overlay_button_size"
+                android:layout_height="@dimen/overlay_button_size"
+                android:background="@drawable/bg_overlay_button"
+                android:clickable="true"
+                android:contentDescription="@string/favorite_toggle"
+                android:focusable="true"
+                android:nextFocusDown="@id/fullscreenButton"
+                android:padding="7dp"
+                android:src="@drawable/ic_favorite_border"
+                app:tint="@color/overlay_star_tint" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/playerBottomOverlay"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_gravity="bottom"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:padding="8dp">
+
+            <ImageView
+                android:id="@+id/muteButton"
+                android:layout_width="@dimen/overlay_button_size"
+                android:layout_height="@dimen/overlay_button_size"
+                android:background="@drawable/bg_overlay_button"
+                android:clickable="true"
+                android:contentDescription="@string/mute"
+                android:focusable="true"
+                android:nextFocusUp="@id/shareButton"
+                android:nextFocusDown="@id/tabs"
+                android:padding="7dp"
+                android:src="@drawable/ic_volume_up"
+                app:tint="@color/overlay_icon_tint" />
+
+            <Space
+                android:layout_width="0dp"
+                android:layout_height="1dp"
+                android:layout_weight="1" />
+
+            <ImageView
+                android:id="@+id/fullscreenButton"
+                android:layout_width="@dimen/overlay_button_size"
+                android:layout_height="@dimen/overlay_button_size"
+                android:background="@drawable/bg_overlay_button"
+                android:clickable="true"
+                android:contentDescription="@string/fullscreen"
+                android:focusable="true"
+                android:nextFocusUp="@id/favoriteButton"
+                android:nextFocusDown="@id/tabs"
+                android:padding="7dp"
+                android:src="@drawable/ic_fullscreen"
+                app:tint="@color/overlay_icon_tint" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/streamInfoText"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="bottom|start"
+            android:layout_marginStart="12dp"
+            android:layout_marginBottom="52dp"
+            android:background="@drawable/bg_now_playing"
+            android:fontFamily="monospace"
+            android:paddingStart="12dp"
+            android:paddingTop="8dp"
+            android:paddingEnd="12dp"
+            android:paddingBottom="8dp"
+            android:textColor="@color/white"
+            android:textSize="11sp"
+            android:visibility="gone" />
+    </FrameLayout>
+
+    <!-- ──────────────────────────── Pestañas ──────────────────────────────── -->
+    <com.google.android.material.tabs.TabLayout
+        android:id="@+id/tabs"
+        android:layout_width="0dp"
+        android:layout_height="@dimen/tab_height"
+        android:background="@color/tv_background"
+        android:nextFocusUp="@id/muteButton"
+        android:nextFocusDown="@id/categoryRecyclerView"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/playerContainer"
+        app:tabGravity="fill"
+        app:tabIndicatorColor="@color/tv_primary"
+        app:tabIndicatorFullWidth="false"
+        app:tabIndicatorHeight="3dp"
+        app:tabMode="fixed"
+        app:tabRippleColor="@null"
+        app:tabSelectedTextColor="@color/tv_primary"
+        app:tabTextAppearance="@style/TextAppearance.TVYG.Tab"
+        app:tabTextColor="@color/tv_text_primary" />
+
+    <View
+        android:id="@+id/tabsDivider"
+        android:layout_width="0dp"
+        android:layout_height="1dp"
+        android:background="@color/tv_outline"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/tabs" />
+
+    <!-- ───────── Menú lateral de categorías / canales a la derecha ────────── -->
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/categoryRecyclerView"
+        android:layout_width="@dimen/live_category_sidebar_width"
+        android:layout_height="0dp"
+        android:clipToPadding="false"
+        android:nextFocusUp="@id/tabs"
+        android:nextFocusRight="@id/channelRecyclerView"
+        android:paddingTop="8dp"
+        android:paddingBottom="@dimen/grid_bottom_padding"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/tabsDivider" />
+
+    <!-- ─────────────────────── Lista y sus estados ────────────────────────── -->
+    <FrameLayout
+        android:id="@+id/listContainer"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toEndOf="@id/categoryRecyclerView"
+        app:layout_constraintTop_toBottomOf="@id/tabsDivider">
+
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/channelRecyclerView"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:clipToPadding="false"
+            android:nextFocusLeft="@id/categoryRecyclerView"
+            android:paddingBottom="@dimen/grid_bottom_padding"
+            android:scrollbars="vertical" />
+
+        <!-- Skeleton: filas grises con pulso que sustituyen al spinner durante la carga -->
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/skeletonRecyclerView"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:clipToPadding="false"
+            android:overScrollMode="never"
+            android:paddingBottom="@dimen/grid_bottom_padding"
+            android:visibility="gone" />
+
+        <TextView
+            android:id="@+id/statusTextView"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_gravity="top"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:paddingStart="@dimen/content_padding_horizontal"
+            android:paddingTop="6dp"
+            android:paddingEnd="@dimen/content_padding_horizontal"
+            android:paddingBottom="6dp"
+            android:textColor="@color/tv_text_secondary"
+            android:textSize="12sp"
+            android:visibility="gone" />
+
+        <LinearLayout
+            android:id="@+id/emptyState"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:gravity="center"
+            android:orientation="vertical"
+            android:paddingStart="32dp"
+            android:paddingEnd="32dp"
+            android:visibility="gone">
+
+            <ImageView
+                android:id="@+id/emptyIllustration"
+                android:layout_width="100dp"
+                android:layout_height="100dp"
+                android:contentDescription="@string/channels"
+                android:src="@drawable/ic_empty_no_signal" />
+
+            <TextView
+                android:id="@+id/emptyTitle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="14dp"
+                android:gravity="center"
+                android:textColor="@color/tv_text_primary"
+                android:textSize="17sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/emptySubtitle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:gravity="center"
+                android:textColor="@color/tv_text_secondary"
+                android:textSize="13sp" />
+
+            <!-- Solo en errores reintentables; focusable para alcanzarlo con el mando -->
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/retryButton"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="18dp"
+                android:focusable="true"
+                android:text="@string/retry"
+                android:visibility="gone"
+                app:icon="@drawable/ic_refresh" />
+        </LinearLayout>
+    </FrameLayout>
+</androidx.constraintlayout.widget.ConstraintLayout>

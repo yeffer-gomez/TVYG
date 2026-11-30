@@ -1,0 +1,175 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/gradient_background"
+    android:fillViewport="true"
+    android:scrollbars="none">
+
+    <!-- Dos columnas: la marca ocupa el espacio libre y el formulario queda a la
+         derecha. Así el botón de entrar siempre cabe en pantalla. -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:baselineAligned="false"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="@dimen/content_padding_horizontal"
+        android:paddingTop="24dp"
+        android:paddingEnd="@dimen/content_padding_horizontal"
+        android:paddingBottom="24dp">
+
+        <!-- Marca -->
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical"
+            android:paddingEnd="40dp">
+
+            <ImageView
+                android:id="@+id/loginLogo"
+                android:layout_width="@dimen/login_logo_size"
+                android:layout_height="@dimen/login_logo_size"
+                android:contentDescription="@string/brand_name"
+                android:src="@drawable/olimpo22" />
+
+            <TextView
+                android:id="@+id/loginTitle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="14dp"
+                android:fontFamily="serif"
+                android:text="@string/login_title"
+                android:textColor="@color/tv_text_primary"
+                android:textSize="@dimen/login_title_text"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/loginSubtitle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="@string/login_subtitle"
+                android:textColor="@color/tv_text_secondary"
+                android:textSize="@dimen/login_subtitle_text" />
+        </LinearLayout>
+
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/formCard"
+            android:layout_width="@dimen/login_card_width"
+            android:layout_height="wrap_content"
+            app:cardBackgroundColor="@color/tv_surface"
+            app:cardCornerRadius="@dimen/menu_card_radius"
+            app:cardElevation="10dp"
+            app:strokeColor="@color/menu_gold_stroke"
+            app:strokeWidth="1dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@drawable/bg_card_surface"
+                android:orientation="vertical"
+                android:padding="@dimen/login_card_padding">
+
+                <EditText
+                    android:id="@+id/emailEditText"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:autofillHints="emailAddress"
+                    android:background="@drawable/bg_input_field"
+                    android:hint="@string/login_email_hint"
+                    android:imeOptions="actionNext"
+                    android:inputType="textEmailAddress"
+                    android:maxLines="1"
+                    android:paddingStart="@dimen/login_field_padding_h"
+                    android:paddingTop="@dimen/login_field_padding_v"
+                    android:paddingEnd="@dimen/login_field_padding_h"
+                    android:paddingBottom="@dimen/login_field_padding_v"
+                    android:textColor="@color/tv_text_primary"
+                    android:textColorHint="@color/tv_text_disabled"
+                    android:textSize="@dimen/login_field_text" />
+
+                <EditText
+                    android:id="@+id/passwordEditText"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/login_input_gap"
+                    android:autofillHints="password"
+                    android:background="@drawable/bg_input_field"
+                    android:hint="@string/login_password_hint"
+                    android:imeOptions="actionDone"
+                    android:inputType="textPassword"
+                    android:maxLines="1"
+                    android:paddingStart="@dimen/login_field_padding_h"
+                    android:paddingTop="@dimen/login_field_padding_v"
+                    android:paddingEnd="@dimen/login_field_padding_h"
+                    android:paddingBottom="@dimen/login_field_padding_v"
+                    android:textColor="@color/tv_text_primary"
+                    android:textColorHint="@color/tv_text_disabled"
+                    android:textSize="@dimen/login_field_text" />
+
+                <com.google.android.material.checkbox.MaterialCheckBox
+                    android:id="@+id/showPasswordCheck"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:text="@string/login_show_password"
+                    android:textColor="@color/tv_text_secondary"
+                    android:textSize="@dimen/login_link_text" />
+
+                <TextView
+                    android:id="@+id/forgotPasswordText"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:background="?attr/selectableItemBackground"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:paddingTop="6dp"
+                    android:paddingEnd="6dp"
+                    android:paddingBottom="6dp"
+                    android:text="@string/login_forgot_password"
+                    android:textColor="@color/tv_primary"
+                    android:textSize="@dimen/login_link_text" />
+
+                <TextView
+                    android:id="@+id/messageText"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:textColor="@color/tv_error"
+                    android:textSize="@dimen/login_message_text"
+                    android:visibility="gone"
+                    tools:text="@string/login_error_credentials"
+                    tools:visibility="visible" />
+
+                <ProgressBar
+                    android:id="@+id/loginProgress"
+                    android:layout_width="@dimen/login_progress_size"
+                    android:layout_height="@dimen/login_progress_size"
+                    android:layout_gravity="center_horizontal"
+                    android:layout_marginTop="10dp"
+                    android:indeterminateTint="@color/tv_primary"
+                    android:visibility="gone"
+                    tools:visibility="visible" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/submitButton"
+                    android:layout_width="match_parent"
+                    android:layout_height="@dimen/login_button_height"
+                    android:layout_marginTop="14dp"
+                    android:text="@string/login_button"
+                    android:textAllCaps="false"
+                    android:textColor="@color/tv_background"
+                    android:textSize="@dimen/login_button_text"
+                    android:textStyle="bold"
+                    app:backgroundTint="@color/tv_primary"
+                    app:cornerRadius="14dp"
+                    app:rippleColor="@color/menu_live_ripple" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+    </LinearLayout>
+</ScrollView>

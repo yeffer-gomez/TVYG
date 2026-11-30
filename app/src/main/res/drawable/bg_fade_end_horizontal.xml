@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Fundido horizontal al borde derecho de la fila de filtros: indica que hay
+     más chips desplazándose. El tramo de la derecha se va difuminando hasta el
+     color de fondo. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:gravity="end|fill_vertical"
+        android:width="36dp">
+        <shape>
+            <gradient
+                android:angle="0"
+                android:endColor="@color/tv_background"
+                android:startColor="@android:color/transparent" />
+        </shape>
+    </item>
+</layer-list>

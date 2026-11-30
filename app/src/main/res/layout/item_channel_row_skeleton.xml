@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Fila skeleton que imita item_channel_row.xml durante la carga.
+    Los placeholders usan tv_surface_variant (#1D2632) sobre tv_background (#0A0E14)
+    para que el efecto de pulso se vea sutil pero claro.
+-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/row_height"
+        android:background="@drawable/bg_channel_row"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="@dimen/content_padding_horizontal"
+        android:paddingEnd="@dimen/content_padding_horizontal">
+
+        <!-- Logo placeholder (circle) -->
+        <View
+            android:layout_width="@dimen/row_logo_size"
+            android:layout_height="@dimen/row_logo_size"
+            android:background="@drawable/bg_skeleton_circle" />
+
+        <!-- Number placeholder -->
+        <View
+            android:layout_width="@dimen/row_number_width"
+            android:layout_height="16dp"
+            android:layout_marginStart="10dp"
+            android:background="@drawable/bg_skeleton_rect" />
+
+        <!-- Text placeholders -->
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="6dp"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="14dp"
+                android:background="@drawable/bg_skeleton_rect" />
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="10dp"
+                android:layout_marginTop="8dp"
+                android:background="@drawable/bg_skeleton_rect" />
+        </LinearLayout>
+
+        <!-- Star placeholder -->
+        <View
+            android:layout_width="@dimen/row_arrow_size"
+            android:layout_height="@dimen/row_arrow_size"
+            android:layout_marginStart="4dp"
+            android:background="@drawable/bg_skeleton_circle" />
+
+        <!-- Arrow placeholder -->
+        <View
+            android:layout_width="@dimen/row_arrow_size"
+            android:layout_height="@dimen/row_arrow_size"
+            android:layout_marginStart="8dp"
+            android:background="@drawable/bg_skeleton_circle" />
+    </LinearLayout>
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:layout_marginStart="@dimen/content_padding_horizontal"
+        android:layout_marginEnd="@dimen/content_padding_horizontal"
+        android:background="@color/tv_outline" />
+</LinearLayout>

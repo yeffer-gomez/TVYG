@@ -3,9 +3,21 @@
     <item>
         <shape android:shape="rectangle">
             <gradient
-                android:startColor="#BA0C43"
-                android:endColor="#D10909"
-                android:angle="0" />
+                android:angle="135"
+                android:startColor="@color/tv_background"
+                android:centerColor="@color/night_blue"
+                android:endColor="@color/tv_background"
+                android:type="linear" />
+        </shape>
+    </item>
+    <!-- Halo de oro en la esquina superior izquierda -->
+    <item android:bottom="120dp" android:end="180dp">
+        <shape android:shape="oval">
+            <gradient
+                android:type="radial"
+                android:gradientRadius="420dp"
+                android:startColor="#30D4AF37"
+                android:endColor="#00000000" />
         </shape>
     </item>
 </layer-list>

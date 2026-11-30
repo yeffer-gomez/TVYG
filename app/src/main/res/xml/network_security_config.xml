@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Las URLs de las listas y de cada canal las aporta el usuario, y la mayoría
+    de portales IPTV siguen sirviendo por HTTP sin cifrar. Limitar el tráfico en
+    claro a una lista de dominios conocidos dejaría sin reproducir buena parte de
+    cualquier lista, así que se permite de forma explícita y documentada en lugar
+    de con el atributo global del manifest.
+
+    Si en el futuro todas las listas usadas fueran HTTPS, basta con cambiar
+    cleartextTrafficPermitted a "false" aquí.
+-->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true">
+        <trust-anchors>
+            <certificates src="system" />
+        </trust-anchors>
+    </base-config>
+</network-security-config>

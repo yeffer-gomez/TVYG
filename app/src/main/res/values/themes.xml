@@ -1,9 +1,67 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
-    <!-- Base application theme. -->
-    <style name="Base.Theme.TVYG" parent="Theme.Material3.DayNight.NoActionBar">
-        <!-- Customize your light theme here. -->
-        <!-- <item name="colorPrimary">@color/my_light_primary</item> -->
+
+    <!-- Tema base: la app es de TV, siempre en oscuro. -->
+    <style name="Base.Theme.TVYG" parent="Theme.Material3.Dark.NoActionBar">
+        <item name="colorPrimary">@color/tv_primary</item>
+        <item name="colorOnPrimary">@color/white</item>
+        <item name="colorPrimaryContainer">@color/tv_primary_dark</item>
+        <item name="colorOnPrimaryContainer">@color/white</item>
+        <item name="colorSecondary">@color/tv_accent</item>
+        <item name="colorOnSecondary">@color/tv_background</item>
+        <item name="colorSurface">@color/tv_surface</item>
+        <item name="colorOnSurface">@color/tv_text_primary</item>
+        <item name="colorSurfaceVariant">@color/tv_surface_variant</item>
+        <item name="colorOnSurfaceVariant">@color/tv_text_secondary</item>
+        <item name="colorOutline">@color/tv_outline</item>
+        <item name="android:colorBackground">@color/tv_background</item>
+        <item name="android:statusBarColor">@color/tv_background</item>
+        <item name="android:navigationBarColor">@color/tv_background</item>
+        <item name="android:windowBackground">@color/tv_background</item>
     </style>
 
     <style name="Theme.TVYG" parent="Base.Theme.TVYG" />
+
+    <!-- Inicio animado: el fondo del tema evita el parpadeo blanco al arrancar -->
+    <style name="Theme.TVYG.Splash" parent="Theme.TVYG">
+        <item name="android:windowBackground">@drawable/gradient_background</item>
+    </style>
+
+    <!-- Reproductor: sin decoración, pantalla completa -->
+    <style name="Theme.TVYG.Player" parent="Theme.TVYG">
+        <item name="android:windowBackground">@color/black</item>
+    </style>
+
+    <!-- Botón de icono para las barras superiores -->
+    <style name="Widget.TVYG.IconButton" parent="Widget.Material3.Button.IconButton">
+        <item name="iconTint">@color/tv_text_primary</item>
+        <item name="android:focusable">true</item>
+    </style>
+
+    <!-- Botón de icono del overlay del reproductor: fondo semitransparente
+         para que se lea sobre cualquier fotograma -->
+    <style name="Widget.TVYG.PlayerControl" parent="Widget.Material3.Button.IconButton.Filled">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginStart">6dp</item>
+        <item name="android:focusable">true</item>
+        <item name="backgroundTint">@color/player_control_bg</item>
+        <item name="iconTint">@color/player_control_icon</item>
+        <item name="rippleColor">#33FFFFFF</item>
+    </style>
+
+
+    <!-- Pestañas de TV en vivo. El tamaño sale de dimens para poder ampliarlo
+         en televisor sin tocar el layout. -->
+    <style name="TextAppearance.TVYG.Tab" parent="TextAppearance.Material3.TitleSmall">
+        <item name="android:textSize">@dimen/tab_text</item>
+        <item name="android:textStyle">normal</item>
+        <item name="textAllCaps">false</item>
+    </style>
+
+    <!-- Títulos de marca / sección: serif de mármol, como las inscripciones
+         de un templo. El tamaño se sobrescribe en cada layout. -->
+    <style name="TextAppearance.TVYG.BrandSerif" parent="TextAppearance.Material3.TitleLarge">
+        <item name="android:fontFamily">serif</item>
+        <item name="android:textStyle">bold</item>
+    </style>
 </resources>

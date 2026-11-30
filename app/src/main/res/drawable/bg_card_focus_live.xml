@@ -1,0 +1,38 @@
+<ripple xmlns:android="http://schemas.android.com/apk/res/android"
+    android:color="@color/menu_live_ripple">
+    <item android:state_focused="true">
+        <shape android:shape="rectangle">
+            <gradient
+                android:type="radial"
+                android:gradientRadius="200dp"
+                android:startColor="@color/menu_live_focus_glow"
+                android:centerColor="@color/menu_live_focus_fill"
+                android:endColor="@android:color/transparent" />
+            <stroke android:width="2dp" android:color="@color/menu_live_focus_stroke" />
+            <corners android:radius="@dimen/menu_card_radius" />
+        </shape>
+    </item>
+    <item android:state_pressed="true">
+        <shape android:shape="rectangle">
+            <gradient
+                android:type="radial"
+                android:gradientRadius="200dp"
+                android:startColor="@color/menu_live_focus_glow"
+                android:centerColor="@color/menu_live_focus_fill"
+                android:endColor="@android:color/transparent" />
+            <corners android:radius="@dimen/menu_card_radius" />
+        </shape>
+    </item>
+    <item android:state_activated="true">
+        <shape android:shape="rectangle">
+            <solid android:color="@android:color/transparent" />
+            <corners android:radius="@dimen/menu_card_radius" />
+        </shape>
+    </item>
+    <item android:id="@android:id/mask">
+        <shape android:shape="rectangle">
+            <solid android:color="#FFFFFFFF" />
+            <corners android:radius="@dimen/menu_card_radius" />
+        </shape>
+    </item>
+</ripple>

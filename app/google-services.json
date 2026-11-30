@@ -1,21 +1,21 @@
 {
   "project_info": {
-    "project_number": "399279624583",
-    "project_id": "olimpustv-a3627",
-    "storage_bucket": "olimpustv-a3627.appspot.com"
+    "project_number": "172665888841",
+    "project_id": "olympustv-ec4c7",
+    "storage_bucket": "olympustv-ec4c7.firebasestorage.app"
   },
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:399279624583:android:d0587a6d6b1d3f176ec322",
+        "mobilesdk_app_id": "1:172665888841:android:963142f0b94a9c9fc91f98",
         "android_client_info": {
-          "package_name": "com.example.tvyg"
+          "package_name": "com.olympustv.tv"
         }
       },
       "oauth_client": [],
       "api_key": [
         {
-          "current_key": "AIzaSyDhzOMQJfefsV1K9Uy9EvrKvxF8ShxRNzw"
+          "current_key": "AIzaSyCiLgBTuy5lU3XXB4xo0Drv8jwTesgMTqY"
         }
       ],
       "services": {

@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Estrella de favoritos: fondo con degradado radial (oscuro en el centro,
+     transparente en el borde) para contrastar con cualquier póster. -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_focused="true">
+        <shape android:shape="oval">
+            <gradient
+                android:endColor="#33FFFFFF"
+                android:gradientRadius="22dp"
+                android:startColor="#E6D4AF37"
+                android:type="radial" />
+        </shape>
+    </item>
+    <item android:state_pressed="true">
+        <shape android:shape="oval">
+            <gradient
+                android:endColor="#00000000"
+                android:gradientRadius="22dp"
+                android:startColor="#B3000000"
+                android:type="radial" />
+        </shape>
+    </item>
+    <item>
+        <shape android:shape="oval">
+            <gradient
+                android:endColor="#00000000"
+                android:gradientRadius="22dp"
+                android:startColor="#A6000000"
+                android:type="radial" />
+        </shape>
+    </item>
+</selector>

@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Base profunda -->
+    <item>
+        <shape android:shape="rectangle">
+            <gradient
+                android:angle="270"
+                android:startColor="@color/menu_bg_top"
+                android:centerColor="@color/menu_bg_center"
+                android:endColor="@color/menu_bg_bottom"
+                android:type="linear" />
+        </shape>
+    </item>
+    <!-- Brillo azul superior -->
+    <item>
+        <shape android:shape="rectangle">
+            <gradient
+                android:type="radial"
+                android:gradientRadius="55%p"
+                android:centerX="0.5"
+                android:centerY="0.1"
+                android:startColor="@color/menu_bg_glow_blue"
+                android:endColor="@android:color/transparent" />
+        </shape>
+    </item>
+    <!-- Brillo ámbar en la esquina inferior -->
+    <item>
+        <shape android:shape="rectangle">
+            <gradient
+                android:type="radial"
+                android:gradientRadius="50%p"
+                android:centerX="0.88"
+                android:centerY="0.92"
+                android:startColor="@color/menu_bg_glow_amber"
+                android:endColor="@android:color/transparent" />
+        </shape>
+    </item>
+    <!-- Vineta inferior para asentar las tarjetas -->
+    <item>
+        <shape android:shape="rectangle">
+            <gradient
+                android:angle="270"
+                android:startColor="@android:color/transparent"
+                android:centerColor="@android:color/transparent"
+                android:endColor="#66000000"
+                android:type="linear" />
+        </shape>
+    </item>
+</layer-list>

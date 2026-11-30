@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:id="@+id/action_playlists"
+        android:title="@string/playlists" />
+    <item
+        android:id="@+id/action_add_playlist"
+        android:title="@string/add_playlist_title" />
+    <item
+        android:id="@+id/action_refresh"
+        android:title="@string/refresh_playlist" />
+    <item
+        android:id="@+id/action_recents"
+        android:title="@string/recents" />
+    <item
+        android:id="@+id/action_categories"
+        android:title="@string/categories_title" />
+    <item
+        android:id="@+id/action_delete"
+        android:title="@string/delete_playlist" />
+</menu>

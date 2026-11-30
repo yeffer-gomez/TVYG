@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Skeleton de la columna de canales de TV en vivo. Imita la fila compacta
+    apaisada para que no haya salto de altura al terminar de cargar.
+    Es un recurso propio: el skeleton genérico siguen usándolo otras pantallas.
+-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/live_channel_row_height"
+        android:background="@drawable/bg_channel_row"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="@dimen/live_channel_row_padding"
+        android:paddingEnd="@dimen/live_channel_row_padding">
+
+        <View
+            android:layout_width="@dimen/live_channel_logo_size"
+            android:layout_height="@dimen/live_channel_logo_size"
+            android:background="@drawable/bg_skeleton_circle" />
+
+        <View
+            android:layout_width="@dimen/live_channel_number_width"
+            android:layout_height="14dp"
+            android:layout_marginStart="6dp"
+            android:background="@drawable/bg_skeleton_rect" />
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="4dp"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="13dp"
+                android:background="@drawable/bg_skeleton_rect" />
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="10dp"
+                android:layout_marginTop="6dp"
+                android:background="@drawable/bg_skeleton_rect" />
+        </LinearLayout>
+
+        <View
+            android:layout_width="@dimen/live_channel_button_size"
+            android:layout_height="@dimen/live_channel_button_size"
+            android:layout_marginStart="2dp"
+            android:background="@drawable/bg_skeleton_circle" />
+
+        <View
+            android:layout_width="@dimen/live_channel_button_size"
+            android:layout_height="@dimen/live_channel_button_size"
+            android:layout_marginStart="4dp"
+            android:background="@drawable/bg_skeleton_circle" />
+    </LinearLayout>
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:layout_marginStart="@dimen/live_channel_row_padding"
+        android:layout_marginEnd="@dimen/live_channel_row_padding"
+        android:background="@color/tv_outline" />
+</LinearLayout>

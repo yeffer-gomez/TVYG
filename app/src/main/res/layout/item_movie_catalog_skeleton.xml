@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Skeleton del catálogo de películas: imita la estructura de la pantalla
+     (hero ancho + dos carruseles) mientras llegan los datos. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:paddingTop="6dp"
+    android:paddingBottom="20dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="18dp"
+        android:paddingEnd="18dp">
+
+        <View
+            android:layout_width="3dp"
+            android:layout_height="16dp"
+            android:background="@drawable/bg_skeleton_rect" />
+
+        <View
+            android:layout_width="110dp"
+            android:layout_height="14dp"
+            android:layout_marginStart="10dp"
+            android:background="@drawable/bg_skeleton_rect" />
+    </LinearLayout>
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="150dp"
+        android:layout_marginStart="16dp"
+        android:layout_marginTop="12dp"
+        android:layout_marginEnd="16dp"
+        android:background="@drawable/bg_skeleton_rect" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="18dp"
+        android:paddingTop="20dp"
+        android:paddingEnd="18dp">
+
+        <View
+            android:layout_width="3dp"
+            android:layout_height="14dp"
+            android:background="@drawable/bg_skeleton_rect" />
+
+        <View
+            android:layout_width="90dp"
+            android:layout_height="13dp"
+            android:layout_marginStart="10dp"
+            android:background="@drawable/bg_skeleton_rect" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:paddingStart="14dp"
+        android:paddingTop="8dp"
+        android:paddingEnd="14dp">
+
+        <View
+            android:layout_width="@dimen/movie_row_card_width"
+            android:layout_height="164dp"
+            android:layout_marginEnd="10dp"
+            android:background="@drawable/bg_skeleton_rect" />
+
+        <View
+            android:layout_width="@dimen/movie_row_card_width"
+            android:layout_height="164dp"
+            android:layout_marginEnd="10dp"
+            android:background="@drawable/bg_skeleton_rect" />
+
+        <View
+            android:layout_width="@dimen/movie_row_card_width"
+            android:layout_height="164dp"
+            android:background="@drawable/bg_skeleton_rect" />
+    </LinearLayout>
+</LinearLayout>

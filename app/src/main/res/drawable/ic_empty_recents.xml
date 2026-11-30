@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Ilustración de empty state: reloj de arena / recientes.
+    Se usa para "todavía no has visto nada".
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="120dp"
+    android:height="120dp"
+    android:viewportWidth="120"
+    android:viewportHeight="120">
+
+    <!-- Círculo decorativo de fondo -->
+    <path
+        android:fillColor="#1C1C21"
+        android:fillAlpha="0.5"
+        android:pathData="M60,60 m-35,0 a35,35 0 1,1 70,0 a35,35 0 1,1 -70,0" />
+
+    <!-- Círculo exterior del reloj -->
+    <path
+        android:strokeColor="#D4AF37"
+        android:strokeWidth="3"
+        android:pathData="M60,60 m-26,0 a26,26 0 1,1 52,0 a26,26 0 1,1 -52,0" />
+
+    <!-- Círculo interior del reloj -->
+    <path
+        android:fillColor="#0A0A0B"
+        android:pathData="M60,60 m-22,0 a22,22 0 1,1 44,0 a22,22 0 1,1 -44,0" />
+
+    <!-- Aguja de hora (apuntando a las 10) -->
+    <path
+        android:strokeColor="#EFC75E"
+        android:strokeWidth="2.5"
+        android:strokeLineCap="round"
+        android:pathData="M60,60 L50,44" />
+
+    <!-- Aguja de minutos (apuntando a las 2) -->
+    <path
+        android:strokeColor="#D4AF37"
+        android:strokeWidth="2"
+        android:strokeLineCap="round"
+        android:pathData="M60,60 L72,48" />
+
+    <!-- Centro del reloj -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M60,60 m-3,0 a3,3 0 1,1 6,0 a3,3 0 1,1 -6,0" />
+
+    <!-- Marcas de hora (12, 3, 6, 9) -->
+    <path
+        android:fillColor="#A8A29E"
+        android:pathData="M60,36 m-2,0 a2,2 0 1,1 4,0 a2,2 0 1,1 -4,0" />
+    <path
+        android:fillColor="#A8A29E"
+        android:pathData="M84,60 m-2,0 a2,2 0 1,1 4,0 a2,2 0 1,1 -4,0" />
+    <path
+        android:fillColor="#A8A29E"
+        android:pathData="M60,84 m-2,0 a2,2 0 1,1 4,0 a2,2 0 1,1 -4,0" />
+    <path
+        android:fillColor="#A8A29E"
+        android:pathData="M36,60 m-2,0 a2,2 0 1,1 4,0 a2,2 0 1,1 -4,0" />
+
+    <!-- Pequeñas estrellas decorativas -->
+    <path
+        android:fillColor="#EFC75E"
+        android:fillAlpha="0.3"
+        android:pathData="M28,35 m-1.5,0 a1.5,1.5 0 1,1 3,0 a1.5,1.5 0 1,1 -3,0" />
+    <path
+        android:fillColor="#EFC75E"
+        android:fillAlpha="0.25"
+        android:pathData="M92,85 m-1,0 a1,1 0 1,1 2,0 a1,1 0 1,1 -2,0" />
+</vector>

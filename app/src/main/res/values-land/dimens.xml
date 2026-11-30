@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Menú en pantallas anchas (móvil apaisado / TV): esquinas más contenidas -->
+    <dimen name="menu_card_radius">20dp</dimen>
+</resources>

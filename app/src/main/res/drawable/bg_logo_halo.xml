@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Anillo dorado (luz divina del Olimpo) -->
+    <item>
+        <shape android:shape="oval">
+            <gradient
+                android:type="radial"
+                android:gradientRadius="50%p"
+                android:startColor="@color/menu_halo_gold_a"
+                android:centerColor="@color/menu_halo_gold_b"
+                android:endColor="@android:color/transparent" />
+        </shape>
+    </item>
+    <!-- Núcleo interior blanco cálido -->
+    <item>
+        <shape android:shape="oval">
+            <gradient
+                android:type="radial"
+                android:gradientRadius="32%p"
+                android:startColor="@color/logo_halo"
+                android:centerColor="@color/logo_halo"
+                android:endColor="@android:color/transparent" />
+        </shape>
+    </item>
+</layer-list>

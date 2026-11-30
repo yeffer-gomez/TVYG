@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Fila compacta de la columna de canales de TV en vivo (apaisado / televisor).
+
+    Variante exclusiva de esta pantalla: mantiene los mismos ids que
+    item_channel_row.xml para que ChannelRowAdapter no change, pero usa logos
+    más pequeños, menos padding y el nombre en dos líneas para que no se corte
+    en una columna estrecha. La izquierda sale directamente al reproductor.
+-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical">
+
+    <LinearLayout
+        android:id="@+id/channelRow"
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/live_channel_row_height"
+        android:background="@drawable/bg_channel_row"
+        android:clickable="true"
+        android:focusable="true"
+        android:gravity="center_vertical"
+        android:nextFocusLeft="@id/muteButton"
+        android:nextFocusRight="@id/favoriteButton"
+        android:orientation="horizontal"
+        android:paddingStart="@dimen/live_channel_row_padding"
+        android:paddingEnd="@dimen/live_channel_row_padding">
+
+        <ImageView
+            android:id="@+id/channelImage"
+            android:layout_width="@dimen/live_channel_logo_size"
+            android:layout_height="@dimen/live_channel_logo_size"
+            android:contentDescription="@string/channel_logo"
+            android:scaleType="fitCenter"
+            android:src="@drawable/ic_channel_placeholder" />
+
+        <TextView
+            android:id="@+id/channelNumber"
+            android:layout_width="@dimen/live_channel_number_width"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="6dp"
+            android:duplicateParentState="true"
+            android:gravity="center"
+            android:maxLines="1"
+            android:textColor="@color/channel_row_number"
+            android:textSize="@dimen/live_channel_number_text" />
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="4dp"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/channelName"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:duplicateParentState="true"
+                android:ellipsize="end"
+                android:maxLines="2"
+                android:textColor="@color/channel_row_title"
+                android:textSize="@dimen/live_channel_title_text" />
+
+            <!-- Programa en emisión: solo aparece si la lista trae guía EPG. -->
+            <TextView
+                android:id="@+id/channelNow"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="1dp"
+                android:duplicateParentState="true"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:textColor="@color/channel_row_subtitle"
+                android:textSize="@dimen/live_channel_subtitle_text"
+                android:visibility="gone" />
+        </LinearLayout>
+
+        <ImageView
+            android:id="@+id/favoriteButton"
+            android:layout_width="@dimen/live_channel_button_size"
+            android:layout_height="@dimen/live_channel_button_size"
+            android:layout_marginStart="2dp"
+            android:background="@drawable/bg_row_arrow"
+            android:clickable="true"
+            android:contentDescription="@string/favorite_toggle"
+            android:focusable="true"
+            android:nextFocusLeft="@id/channelRow"
+            android:nextFocusRight="@id/openButton"
+            android:padding="5dp"
+            android:src="@drawable/ic_star_border"
+            app:tint="@color/channel_star_tint" />
+
+        <ImageView
+            android:id="@+id/openButton"
+            android:layout_width="@dimen/live_channel_button_size"
+            android:layout_height="@dimen/live_channel_button_size"
+            android:layout_marginStart="4dp"
+            android:background="@drawable/bg_row_arrow"
+            android:clickable="true"
+            android:contentDescription="@string/fullscreen"
+            android:focusable="true"
+            android:nextFocusLeft="@id/favoriteButton"
+            android:padding="3dp"
+            android:src="@drawable/ic_chevron_right"
+            app:tint="@color/channel_star_tint" />
+    </LinearLayout>
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:layout_marginStart="@dimen/live_channel_row_padding"
+        android:layout_marginEnd="@dimen/live_channel_row_padding"
+        android:background="@color/tv_outline" />
+</LinearLayout>

@@ -2,4 +2,91 @@
 <resources>
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
+
+    <!-- Paleta OLYMPUSTV: noche profunda + mármol + oro pulido -->
+    <color name="tv_background">#0A0A0B</color>
+    <color name="tv_surface">#16161A</color>
+    <color name="tv_surface_variant">#1C1C21</color>
+    <color name="tv_outline">#40D4AF37</color>
+
+    <color name="tv_primary">#D4AF37</color>
+    <color name="tv_primary_dark">#C9A227</color>
+    <color name="tv_accent">#E6C75B</color>
+
+    <color name="tv_text_primary">#F8F5F0</color>
+    <color name="tv_text_secondary">#A8A29E</color>
+    <color name="tv_text_disabled">#6C675E</color>
+
+    <color name="tv_star">#EFC75E</color>
+    <!-- Mensajes de error del inicio de sesión -->
+    <color name="tv_error">#EF5350</color>
+
+    <color name="tv_scrim">#CC0A0A0B</color>
+
+    <!-- Pills del detalle: fondo oscuro translúcido sobre la imagen -->
+    <color name="pill_bg">#5916161E</color>
+    <color name="pill_focus_bg">#B3000000</color>
+
+    <!-- Scrim inferior de las tarjetas de película -->
+    <color name="movie_scrim_bottom">#D90A0A0B</color>
+    <color name="movie_scrim_top">#000A0A0B</color>
+    <!-- Controles del reproductor: negro al 40% para no tapar el vídeo -->
+    <color name="player_control_scrim">#66000000</color>
+
+    <!-- Skeleton/shimmer: dos tonos de la superficie con la que "late" el marcador -->
+    <color name="skeleton_base">#1C1C21</color>
+    <color name="skeleton_highlight">#2A2928</color>
+
+    <!-- Colores de la etiqueta de calidad de los servidores -->
+    <color name="quality_cam">#B08D3F</color>
+    <color name="quality_hd">#D4AF37</color>
+    <color name="quality_4k">#EFD173</color>
+
+    <!-- Fondo trasero del monograma del proveedor (se tiñe por proveedor) -->
+    <color name="monogram_bg">#1C1C21</color>
+
+    <!-- Acentos secundarios del tema griego -->
+    <color name="royal_purple">#2D1B4E</color>
+    <color name="night_blue">#1A1A2E</color>
+    <color name="marble">#F5F0E6</color>
+
+    <!-- Menú principal: tríada griega oro (TV) / mármol (Películas) / púrpura real (Series) -->
+    <color name="menu_movies_accent">#F5F0E6</color>
+    <color name="menu_series_accent">#6D28D9</color>
+
+    <color name="menu_live_ripple">#4DD4AF37</color>
+    <color name="menu_live_focus_fill">#1AD4AF37</color>
+    <color name="menu_live_focus_glow">#52D4AF37</color>
+    <color name="menu_live_focus_stroke">#B3D4AF37</color>
+    <color name="menu_movies_ripple">#4DF5F0E6</color>
+    <color name="menu_movies_focus_fill">#1AF5F0E6</color>
+    <color name="menu_movies_focus_glow">#40F5F0E6</color>
+    <color name="menu_movies_focus_stroke">#8CF5F0E6</color>
+    <color name="menu_series_ripple">#4D7C3AED</color>
+    <color name="menu_series_focus_fill">#1A7C3AED</color>
+    <color name="menu_series_focus_glow">#527C3AED</color>
+    <color name="menu_series_focus_stroke">#B36D28D9</color>
+    <!-- Fondo del menú: noche del Olimpo -->
+    <color name="menu_bg_top">#15131C</color>
+    <color name="menu_bg_center">#0A0A0B</color>
+    <color name="menu_bg_bottom">#070708</color>
+    <color name="menu_bg_glow_blue">#2ED4AF37</color>
+    <color name="menu_bg_glow_amber">#2E6D28D9</color>
+    <!-- Tarjetas: superficie con degradado cálido sutil -->
+    <color name="menu_card_top">#282219</color>
+    <color name="menu_card_bottom">#151315</color>
+    <!-- Borde dorado muy sutil de tarjetas y chips -->
+    <color name="menu_gold_stroke">#30D4AF37</color>
+    <color name="menu_divider_gold">#52D4AF37</color>
+    <!-- Chip del icono: fondo ligeramente más claro, apenas teñido -->
+    <color name="menu_live_chip_top">#272218</color>
+    <color name="menu_live_chip_bottom">#1A1917</color>
+    <color name="menu_movies_chip_top">#272320</color>
+    <color name="menu_movies_chip_bottom">#1A1A18</color>
+    <color name="menu_series_chip_top">#241B2A</color>
+    <color name="menu_series_chip_bottom">#1A191A</color>
+    <!-- Halo: núcleo divino blanco + anillo dorado (ver bg_logo_halo) -->
+    <color name="logo_halo">#30FFFFFF</color>
+    <color name="menu_halo_gold_a">#3DD4AF37</color>
+    <color name="menu_halo_gold_b">#15D4AF37</color>
 </resources>

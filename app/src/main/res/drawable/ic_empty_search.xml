@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Ilustración de empty state: lupa conrayo de búsqueda.
+    Se usa para "sin resultados" de búsqueda.
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="120dp"
+    android:height="120dp"
+    android:viewportWidth="120"
+    android:viewportHeight="120">
+
+    <!-- Círculo decorativo de fondo -->
+    <path
+        android:fillColor="#1D2632"
+        android:fillAlpha="0.5"
+        android:pathData="M52,52 m-32,0 a32,32 0 1,1 64,0 a32,32 0 1,1 -64,0" />
+
+    <!-- Lente de la lupa (anillo exterior) -->
+    <path
+        android:strokeColor="#4C8DFF"
+        android:strokeWidth="4"
+        android:pathData="M52,52 m-22,0 a22,22 0 1,1 44,0 a22,22 0 1,1 -44,0" />
+
+    <!-- Lente interior (vidrio) -->
+    <path
+        android:fillColor="#4C8DFF"
+        android:fillAlpha="0.1"
+        android:pathData="M52,52 m-18,0 a18,18 0 1,1 36,0 a18,18 0 1,1 -36,0" />
+
+    <!-- Reflejo del vidrio (arco superior) -->
+    <path
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="2"
+        android:strokeLineCap="round"
+        android:strokeAlpha="0.3"
+        android:pathData="M40,40 A14,14 0 0,1 58,38" />
+
+    <!-- Mango de la lupa -->
+    <path
+        android:strokeColor="#4C8DFF"
+        android:strokeWidth="5"
+        android:strokeLineCap="round"
+        android:pathData="M68,68 L88,88" />
+
+    <!-- Punto del mango -->
+    <path
+        android:fillColor="#4C8DFF"
+        android:pathData="M88,88 m-4,0 a4,4 0 1,1 8,0 a4,4 0 1,1 -8,0" />
+
+    <!-- Líneas de búsqueda (ondas) -->
+    <path
+        android:strokeColor="#4C8DFF"
+        android:strokeWidth="1.5"
+        android:strokeLineCap="round"
+        android:strokeAlpha="0.3"
+        android:pathData="M38,28 Q42,24 46,28" />
+    <path
+        android:strokeColor="#4C8DFF"
+        android:strokeWidth="1.5"
+        android:strokeLineCap="round"
+        android:strokeAlpha="0.2"
+        android:pathData="M80,78 Q84,74 88,78" />
+
+    <!-- Puntos decorativos -->
+    <path
+        android:fillColor="#4C8DFF"
+        android:fillAlpha="0.3"
+        android:pathData="M30,80 m-2,0 a2,2 0 1,1 4,0 a2,2 0 1,1 -4,0" />
+    <path
+        android:fillColor="#4C8DFF"
+        android:fillAlpha="0.2"
+        android:pathData="M85,30 m-1.5,0 a1.5,1.5 0 1,1 3,0 a1.5,1.5 0 1,1 -3,0" />
+</vector>

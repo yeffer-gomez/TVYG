@@ -1,0 +1,138 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Tarjeta de los carruseles por género: igual que item_movie pero con ancho
+     fijo para que el RecyclerView horizontal del carrusel la dimensione bien. -->
+<com.google.android.material.card.MaterialCardView
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/channelCard"
+    android:layout_width="@dimen/movie_row_card_width"
+    android:layout_height="wrap_content"
+    android:layout_margin="5dp"
+    android:clickable="true"
+    android:focusable="true"
+    android:foreground="@drawable/bg_card_focus"
+    app:cardBackgroundColor="@color/tv_surface"
+    app:cardCornerRadius="14dp"
+    app:cardElevation="0dp"
+    app:strokeColor="@color/tv_outline"
+    app:strokeWidth="1dp">
+
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content">
+
+        <!-- Póster 2:3 -->
+        <ImageView
+            android:id="@+id/channelImage"
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            android:contentDescription="@string/channel_logo"
+            android:scaleType="centerCrop"
+            app:layout_constraintDimensionRatio="2:3"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent" />
+
+        <!-- Scrim inferior: legibilidad del título sobre el póster -->
+        <View
+            android:id="@+id/channelScrim"
+            android:layout_width="0dp"
+            android:layout_height="56dp"
+            android:background="@drawable/bg_movie_scrim"
+            app:layout_constraintBottom_toBottomOf="@id/channelImage"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent" />
+
+        <!-- Badge (rating) sobre el póster, esquina inferior izquierda -->
+        <TextView
+            android:id="@+id/badgeView"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            android:layout_marginBottom="6dp"
+            android:background="@drawable/bg_badge"
+            android:drawablePadding="4dp"
+            android:gravity="center_vertical"
+            android:paddingStart="7dp"
+            android:paddingTop="2dp"
+            android:paddingEnd="7dp"
+            android:paddingBottom="2dp"
+            android:textColor="@color/tv_star"
+            android:textSize="@dimen/movie_badge_text"
+            android:textStyle="bold"
+            android:visibility="gone"
+            app:layout_constraintBottom_toBottomOf="@id/channelImage"
+            app:layout_constraintStart_toStartOf="parent" />
+
+        <!-- Badge "Nuevo" para estrenos del año en curso -->
+        <TextView
+            android:id="@+id/badgeNew"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_margin="6dp"
+            android:background="@drawable/bg_new_badge"
+            android:gravity="center_vertical"
+            android:paddingStart="6dp"
+            android:paddingTop="1dp"
+            android:paddingEnd="6dp"
+            android:paddingBottom="1dp"
+            android:text="@string/new_badge"
+            android:textColor="@color/tv_background"
+            android:textSize="@dimen/movie_new_badge_text"
+            android:textStyle="bold"
+            android:visibility="gone"
+            app:layout_constraintStart_toStartOf="@id/channelImage"
+            app:layout_constraintTop_toTopOf="@id/channelImage" />
+
+        <!-- Estrella de favoritos sobre el póster -->
+        <ImageView
+            android:id="@+id/favoriteButton"
+            android:layout_width="34dp"
+            android:layout_height="34dp"
+            android:layout_margin="5dp"
+            android:background="@drawable/bg_star_button_radial"
+            android:clickable="true"
+            android:contentDescription="@string/favorite_toggle"
+            android:focusable="false"
+            android:padding="7dp"
+            android:src="@drawable/ic_star_border"
+            app:layout_constraintEnd_toEndOf="@id/channelImage"
+            app:layout_constraintTop_toTopOf="@id/channelImage" />
+
+        <!-- Título a 1 línea: el año queda alineado entre tarjetas -->
+        <TextView
+            android:id="@+id/channelName"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            android:layout_marginTop="8dp"
+            android:layout_marginEnd="8dp"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:textColor="@color/tv_text_primary"
+            android:textSize="@dimen/movie_card_title"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/channelImage" />
+
+        <!-- Año / línea secundaria -->
+        <TextView
+            android:id="@+id/channelGroup"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            android:layout_marginTop="1dp"
+            android:layout_marginEnd="8dp"
+            android:layout_marginBottom="8dp"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:textAppearance="?attr/textAppearanceLabelSmall"
+            android:textColor="@color/tv_text_secondary"
+            android:textSize="@dimen/movie_card_subtitle"
+            android:visibility="gone"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/channelName" />
+    </androidx.constraintlayout.widget.ConstraintLayout>
+</com.google.android.material.card.MaterialCardView>

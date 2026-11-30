@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Fondo de los botones del reproductor: dorado con el foco del mando para
+     que se vea de un vistazo cuál está seleccionado. -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_focused="true" android:color="@color/tv_primary" />
+    <item android:state_pressed="true" android:color="#CC000000" />
+    <item android:color="@color/player_control_scrim" />
+</selector>

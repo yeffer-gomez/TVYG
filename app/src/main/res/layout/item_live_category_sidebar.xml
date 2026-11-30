@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TextView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/categoryLabel"
+    android:layout_width="match_parent"
+    android:layout_height="@dimen/live_category_item_height"
+    android:layout_marginBottom="@dimen/live_category_item_gap"
+    android:background="@drawable/bg_live_category_sidebar"
+    android:clickable="true"
+    android:ellipsize="end"
+    android:focusable="true"
+    android:gravity="start|center_vertical"
+    android:maxLines="2"
+    android:nextFocusRight="@id/channelRecyclerView"
+    android:paddingStart="@dimen/live_category_item_padding"
+    android:paddingEnd="@dimen/live_category_item_padding"
+    android:textColor="@color/live_category_text"
+    android:textSize="@dimen/live_category_item_text"
+    android:textStyle="bold" />

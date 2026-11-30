@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- El canal en emision se pinta en azul. Con el foco encima manda el blanco,
+     porque entonces el fondo ya es azul. -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_focused="true" android:color="@color/white" />
+    <item android:state_activated="true" android:color="@color/tv_primary" />
+    <item android:color="@color/tv_text_primary" />
+</selector>

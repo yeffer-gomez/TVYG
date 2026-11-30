@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/playerChannelRow"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginBottom="6dp"
+    android:background="@drawable/bg_player_channel"
+    android:clickable="true"
+    android:focusable="true"
+    android:gravity="center_vertical"
+    android:nextFocusRight="@id/favoriteButton"
+    android:orientation="horizontal"
+    android:padding="8dp">
+
+    <ImageView
+        android:id="@+id/channelImage"
+        android:layout_width="52dp"
+        android:layout_height="40dp"
+        android:contentDescription="@string/channel_logo"
+        android:scaleType="fitCenter"
+        android:src="@drawable/ic_channel_placeholder" />
+
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="10dp"
+        android:layout_weight="1"
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/channelName"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:textColor="@color/tv_text_primary"
+            android:textSize="14sp" />
+
+        <TextView
+            android:id="@+id/channelGroup"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:textColor="@color/tv_text_secondary"
+            android:textSize="11sp" />
+
+        <!-- Programa en emisión, solo cuando la lista trae guía EPG -->
+        <TextView
+            android:id="@+id/channelNow"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:textColor="@color/tv_accent"
+            android:textSize="11sp"
+            android:visibility="gone" />
+    </LinearLayout>
+
+    <ImageView
+        android:id="@+id/favoriteButton"
+        android:layout_width="34dp"
+        android:layout_height="34dp"
+        android:background="@drawable/bg_star_button"
+        android:clickable="true"
+        android:contentDescription="@string/favorite_toggle"
+        android:focusable="true"
+        android:nextFocusLeft="@id/playerChannelRow"
+        android:padding="7dp"
+        android:src="@drawable/ic_star_border"
+        app:tint="@color/player_star_tint" />
+
+    <View
+        android:id="@+id/playingIndicator"
+        android:layout_width="4dp"
+        android:layout_height="28dp"
+        android:layout_marginStart="6dp"
+        android:background="@color/tv_accent"
+        android:visibility="invisible" />
+</LinearLayout>

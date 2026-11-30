@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Seleccionada y con foco: oro sólido y borde claro (misma paleta que los chips). -->
+    <item android:state_selected="true" android:state_focused="true">
+        <shape android:shape="rectangle">
+            <solid android:color="@color/tv_primary" />
+            <stroke android:width="2dp" android:color="@color/white" />
+            <corners android:radius="12dp" />
+        </shape>
+    </item>
+    <item android:state_selected="true">
+        <shape android:shape="rectangle">
+            <solid android:color="@color/tv_primary_dark" />
+            <stroke android:width="1dp" android:color="@color/tv_accent" />
+            <corners android:radius="12dp" />
+        </shape>
+    </item>
+    <!-- Simple foco del mando: fondo elevado y borde dorado grueso. -->
+    <item android:state_focused="true">
+        <shape android:shape="rectangle">
+            <solid android:color="@color/tv_surface_variant" />
+            <stroke android:width="2dp" android:color="@color/tv_primary" />
+            <corners android:radius="12dp" />
+        </shape>
+    </item>
+    <item android:state_pressed="true">
+        <shape android:shape="rectangle">
+            <solid android:color="@color/tv_surface_variant" />
+            <corners android:radius="12dp" />
+        </shape>
+    </item>
+    <item>
+        <shape android:shape="rectangle">
+            <solid android:color="@color/tv_surface" />
+            <stroke android:width="1dp" android:color="@color/tv_outline" />
+            <corners android:radius="12dp" />
+        </shape>
+    </item>
+</selector>

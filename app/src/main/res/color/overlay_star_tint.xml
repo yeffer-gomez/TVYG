@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Corazón del mini reproductor. Fondo dorado al enfocar: el icono se pinta
+     oscuro para que se siga viendo. -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_focused="true" android:color="@color/tv_background" />
+    <item android:state_activated="true" android:color="@color/tv_primary" />
+    <item android:color="@color/white" />
+</selector>

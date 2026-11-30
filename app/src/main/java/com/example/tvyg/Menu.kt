@@ -1,45 +1,63 @@
 package com.example.tvyg
 
-import android.app.ListActivity
 import android.content.Intent
 import android.os.Bundle
 import android.view.View
-import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
-import androidx.appcompat.widget.AppCompatButton
+import com.example.tvyg.databinding.ActivityMenuBinding
+import com.example.tvyg.m3u.Section
+import com.google.firebase.auth.FirebaseAuth
 
-class Menu : AppCompatActivity() {  // Cambié el nombre a "Menu" con mayúscula inicial
+/**
+ * Menú principal: TV en vivo y Películas.
+ */
+class Menu : AppCompatActivity() {
+
+    private lateinit var binding: ActivityMenuBinding
+
     override fun onCreate(savedInstanceState: Bundle?) {
-
-        window.decorView.systemUiVisibility = (View.SYSTEM_UI_FLAG_FULLSCREEN
-                or View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
-                or View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY)
-
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
-        setContentView(R.layout.activity_peliculas)  // Asegúrate de que esta sea la actividad correcta
+        binding = ActivityMenuBinding.inflate(layoutInflater)
+        setContentView(binding.root)
+        enterFullscreen()
 
-        // Obtener el botón usando findViewById
-        val btnPeliculas: AppCompatButton = findViewById(R.id.btn_peliculas)
-        val btnLiveTv: AppCompatButton = findViewById(R.id.btn_live_tv)
-        val btn_series: AppCompatButton = findViewById(R.id.btn_series)
+        setupSection(binding.cardLiveTv, Section.LIVE)
+        setupSection(binding.cardMovies, Section.MOVIES)
+        setupSection(binding.cardSeries, Section.SERIES)
 
+        binding.logoutButton.setOnClickListener { signOut() }
 
-        btnLiveTv.setOnClickListener {
-            // Crear un Intent para iniciar MainActivity
-            val intent = Intent(this, MainActivity::class.java)
-            startActivity(intent)  // Iniciar la actividad
+        binding.cardLiveTv.requestFocus()
+    }
 
+    /** Cierra la sesión de Firebase y vuelve al inicio de sesión. */
+    private fun signOut() {
+        runCatching { FirebaseAuth.getInstance().signOut() }
+        startActivity(
+            Intent(this, LoginActivity::class.java).apply {
+                flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+            }
+        )
+        finish()
+    }
 
+    /**
+     * TV en vivo tiene pantalla propia (reproductor incrustado y lista de
+     * canales); películas y series comparten la rejilla.
+     */
+    private fun setupSection(card: View, section: Section) {
+        card.setOnClickListener {
+            val intent = when (section) {
+                Section.LIVE -> Intent(this, LiveTvActivity::class.java)
+                // Series y películas usan el catálogo de TMDB + servidores del backend.
+                Section.SERIES -> Intent(this, TmdbSeriesActivity::class.java)
+                Section.MOVIES -> Intent(this, TmdbMovieActivity::class.java)
+            }
+            startActivity(intent)
         }
-        btn_series.setOnClickListener {
-            // Crear un Intent para iniciar MainActivity
-            val intent = Intent(this, MainActivity::class.java)
-            startActivity(intent)  // Iniciar la actividad
-        }
-        btnPeliculas.setOnClickListener {
-            val intent2 = Intent(this, com.example.tvyg.ListActivity::class.java)
-            startActivity(intent2)
+        card.setOnFocusChangeListener { view, hasFocus ->
+            val scale = if (hasFocus) 1.03f else 1f
+            view.animate().scaleX(scale).scaleY(scale).setDuration(150).start()
         }
     }
 }

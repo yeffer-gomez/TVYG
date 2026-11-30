@@ -1,3 +1,251 @@
 <resources>
-    <string name="app_name">TVYG</string>
+    <string name="app_name">OlympusTV</string>
+    <string name="search_series">Buscar serie</string>
+
+    <!-- Marca / inicio animado -->
+    <string name="brand_name">OLYMPUSTV</string>
+    <string name="brand_tagline">TV EN VIVO</string>
+
+    <!-- Inicio de sesión (Firebase Auth) -->
+    <string name="login_title">Iniciar sesión</string>
+    <string name="login_subtitle">Accede con tu cuenta de OlympusTV</string>
+    <string name="login_email_hint">Correo electrónico</string>
+    <string name="login_password_hint">Contraseña</string>
+    <string name="login_show_password">Mostrar contraseña</string>
+    <string name="login_button">Entrar</string>
+    <string name="login_forgot_password">¿Olvidaste tu contraseña?</string>
+    <string name="login_reset_sent">Te enviamos un correo para restablecer la contraseña</string>
+    <string name="login_welcome">Sesión iniciada como %1$s</string>
+    <string name="login_logout">Cerrar sesión</string>
+    <string name="login_signed_out">Sesión cerrada</string>
+    <string name="login_error_email_format">Escribe un correo electrónico válido</string>
+    <string name="login_error_credentials">Correo o contraseña incorrectos</string>
+    <string name="login_error_user_not_found">No existe una cuenta con ese correo</string>
+    <string name="login_error_user_disabled">Esta cuenta está deshabilitada</string>
+    <string name="login_error_password">La contraseña debe tener al menos 6 caracteres</string>
+    <string name="login_error_too_many">Demasiados intentos. Espera un momento e inténtalo de nuevo</string>
+    <string name="login_error_network">Sin conexión. Revisa tu red e inténtalo de nuevo</string>
+    <string name="login_error_not_enabled">El acceso con correo y contraseña no está activado en Firebase</string>
+    <string name="login_error_generic">No se pudo completar la operación. Inténtalo de nuevo</string>
+    <string name="login_error_no_firebase">Firebase no está configurado en la app</string>
+
+    <!-- Menú -->
+    <string name="menu_subtitle">BY Yeffer</string>
+    <string name="live_tv">TV en vivo</string>
+    <string name="live_tv_subtitle">Canales de tus listas IPTV</string>
+    <string name="movies">Películas</string>
+    <string name="movies_subtitle">Estrenos y clásicos bajo demanda</string>
+    <string name="default_movies_playlist">Pelis 2</string>
+
+    <!-- Listas IPTV / M3U -->
+    <string name="channel_logo">Logo del canal</string>
+    <string name="channels">Canales</string>
+    <string name="channel_number">Canal %1$d</string>
+    <string name="playlists">Listas</string>
+    <string name="add_playlist_title">Agregar lista IPTV</string>
+    <string name="refresh_playlist">Actualizar lista</string>
+    <string name="delete_playlist">Eliminar lista</string>
+    <string name="search_channel">Buscar canal…</string>
+    <string name="default_playlist">Lista predeterminada</string>
+    <string name="all_categories">Todos</string>
+    <string name="favorites">★ Favoritos</string>
+    <string name="favorite_toggle">Marcar como favorito</string>
+    <string name="favorite_added">Añadido a favoritos</string>
+    <string name="favorite_removed">Quitado de favoritos</string>
+    <string name="no_favorites">Sin favoritos todavía</string>
+    <string name="no_favorites_hint">Marca con la estrella lo que quieras tener a mano</string>
+    <string name="all_categories_count">Todos · %1$d</string>
+    <string name="search_in">Buscar en %1$s…</string>
+    <string name="filters">Filtros y listas</string>
+    <string name="playlist_name_hint">Nombre de la lista</string>
+    <string name="playlist_url_hint">http://servidor/lista.m3u</string>
+    <string name="save">Guardar</string>
+    <string name="cancel">Cancelar</string>
+    <string name="close">Cerrar</string>
+    <string name="invalid_url">Ingresa un enlace válido que empiece por http:// o https://</string>
+    <string name="cannot_delete_default">La lista predeterminada no se puede eliminar</string>
+    <string name="delete_playlist_confirm">¿Eliminar la lista \"%1$s\"?</string>
+
+    <!-- Estados -->
+    <string name="status_loading">Cargando %1$s…</string>
+    <string name="status_summary">%1$s · %2$s</string>
+    <string name="status_empty">La lista no tiene canales</string>
+    <string name="status_error_short">No se pudo cargar la lista</string>
+    <string name="status_metadata">Obteniendo información de películas… %1$d / %2$d</string>
+    <string name="empty_check_url">Revisa que el enlace sea una lista M3U válida</string>
+    <string name="error_title">No se pudo cargar la lista</string>
+    <string name="error_check_connection">Revisa la conexión a internet y que la fecha y hora del dispositivo sean correctas</string>
+    <string name="error_unknown">Error desconocido</string>
+    <string name="no_results">Sin resultados</string>
+    <string name="no_results_hint">Prueba con otro nombre o cambia de categoría</string>
+    <string name="no_connection">Sin conexión</string>
+    <string name="no_connection_hint">Comprueba tu red y vuelve a intentarlo</string>
+    <string name="retry">Reintentar</string>
+
+    <!-- Reproductor -->
+    <string name="url_missing">URL no proporcionada</string>
+    <string name="now_playing_fallback">Reproduciendo</string>
+    <string name="reconnecting">Reconectando… intento %1$d de %2$d</string>
+    <string name="channel_unavailable">Canal fuera de servicio: %1$s</string>
+    <string name="channel_no_source">El servidor no ofrece una fuente para este canal (HTTP %1$d)</string>
+    <string name="channel_forbidden">Acceso denegado por el servidor (HTTP %1$d). Revisa el usuario, la contraseña o si la cuenta ha caducado.</string>
+    <string name="channel_http_error">Canal fuera de servicio (HTTP %1$d)</string>
+
+    <!-- Pistas de audio y subtítulos -->
+    <string name="tracks">Pistas</string>
+    <string name="audio_track">Audio</string>
+    <string name="subtitles">Subtítulos</string>
+    <string name="no_tracks_available">Este contenido no ofrece pistas alternativas</string>
+
+    <!-- Relación de aspecto -->
+    <string name="aspect_ratio">Aspecto</string>
+    <string name="aspect_fit">Ajustar</string>
+    <string name="aspect_zoom">Recortar</string>
+    <string name="aspect_fill">Estirar</string>
+
+    <!-- Información del stream -->
+    <string name="stream_info">Información</string>
+    <string name="stream_info_unavailable">Sin datos del stream todavía</string>
+    <string name="stream_info_video">Vídeo: %1$s</string>
+    <string name="stream_info_audio">Audio: %1$s</string>
+    <string name="stream_info_resolution">%1$d × %2$d</string>
+    <string name="stream_info_bitrate">%1$d kbps</string>
+
+    <!-- Temporizador de apagado -->
+    <string name="sleep_timer">Temporizador</string>
+    <string name="sleep_timer_title">Apagar el reproductor</string>
+    <string name="sleep_timer_off">Desactivado</string>
+    <string name="sleep_timer_minutes">%d minutos</string>
+    <string name="sleep_timer_set">Se apagará en %d minutos</string>
+    <string name="sleep_timer_cancelled">Temporizador desactivado</string>
+
+    <!-- Continuar viendo -->
+    <string name="resumed_from">Reanudando desde %s</string>
+
+    <!-- Guía EPG -->
+    <string name="now_playing_with_programme">%1$s · %2$s</string>
+
+    <!-- Series -->
+    <string name="series">Series</string>
+    <string name="series_subtitle">Temporadas y episodios de tu portal</string>
+    <string name="series_need_xtream">Las series necesitan una cuenta Xtream</string>
+    <string name="series_need_xtream_hint">Añade tu portal desde el icono de filtro y vuelve a entrar</string>
+    <string name="series_no_episodes">Esta serie no tiene episodios disponibles</string>
+    <string name="series_load_failed">No se pudieron cargar los episodios</string>
+    <string name="season_number">Temporada %d</string>
+    <string name="episode_label">%1$dx%2$02d · %3$s</string>
+    <string name="select_server">Servidor de %s</string>
+    <string name="seasons">Temporadas</string>
+
+    <!-- Películas -->
+    <string name="search_movie">Buscar película…</string>
+    <string name="movie_no_servers">Esta película no tiene servidores disponibles</string>
+    <string name="movie_load_failed">No se pudieron cargar los datos</string>
+    <string name="server_label">Servidor</string>
+    <string name="select_movie_server">Reproducir %s</string>
+
+    <plurals name="server_count">
+        <item quantity="one">%d servidor</item>
+        <item quantity="other">%d servidores</item>
+    </plurals>
+
+    <string name="loading_servers">Cargando servidores…</string>
+    <string name="loading_episodes">Cargando capítulos…</string>
+    <string name="loading_catalog">Por favor espere, cargando catálogo…</string>
+
+    <plurals name="episode_count">
+        <item quantity="one">%d episodio</item>
+        <item quantity="other">%d episodios</item>
+    </plurals>
+
+    <!-- Orígenes de contenido -->
+    <string name="add_source_url">Lista M3U por enlace</string>
+    <string name="add_source_xtream">Cuenta Xtream Codes</string>
+    <string name="add_source_file">Archivo del dispositivo</string>
+    <string name="xtream_host_hint">Servidor (http://portal.com:8080)</string>
+    <string name="xtream_user_hint">Usuario</string>
+    <string name="xtream_password_hint">Contraseña</string>
+    <string name="xtream_incomplete">Rellena servidor, usuario y contraseña</string>
+    <string name="local_playlist">Lista local</string>
+    <string name="file_permission_failed">No se pudo conservar el acceso al archivo; habrá que volver a elegirlo para actualizarlo</string>
+    <string name="no_playlists">No hay ninguna lista</string>
+    <string name="no_playlists_hint">Añade una desde el icono de filtro</string>
+
+    <!-- Recientes -->
+    <string name="recents">Recientes</string>
+    <string name="no_recents">Todavía no has visto nada</string>
+    <string name="no_recents_hint">Lo que reproduzcas aparecerá aquí</string>
+
+    <!-- Detalle de película -->
+    <string name="play">Reproducir</string>
+    <string name="rating">★ %.1f/10</string>
+    <string name="badge_rating">★ %1$.1f</string>
+    <string name="overview_fallback">Sin descripción disponible</string>
+    <string name="backdrop_image">Imagen de fondo</string>
+    <string name="poster_image">Póster</string>
+    <string name="show_more">Mostrar más</string>
+    <string name="show_less">Mostrar menos</string>
+
+    <!-- Detalle rediseñado: hero de póster, metadatos y CTA -->
+    <string name="synopsis">Sinopsis</string>
+    <string name="genres_label">Géneros</string>
+    <string name="duration_minutes">%1$d min</string>
+    <string name="favorites_button">Favoritos</string>
+    <string name="favorite_active">Quitar de favoritos</string>
+    <string name="favorite_inactive">Añadir a favoritos</string>
+    <string name="select_source">Elige una fuente</string>
+    <string name="server_direct">Directo</string>
+
+    <!-- XuperPlugin integrado como servidor (sin sistema general de plugins) -->
+    <string name="xuper_server_name">Servidor de XuperPlugin</string>
+    <string name="xuper_source_label">Plugin · XuperPlugin</string>
+    <string name="xuper_playlist_name">Xuper · TV en vivo</string>
+    <string name="xuper_default_group">Xuper</string>
+    <string name="xuper_season_number">XuperPlugin T%d</string>
+    <string name="xuper_episode_label">Capítulo %1$d%2$s</string>
+    <string name="xuper_not_found">XuperPlugin no encontró este título</string>
+    <string name="xuper_failed">XuperPlugin no está disponible ahora</string>
+
+    <!-- Detalle rediseñado -->
+    <string name="new_badge">Nuevo</string>
+    <string name="quality_cam">CAM</string>
+    <string name="quality_hd">HD</string>
+    <string name="quality_4k">4K</string>
+
+    <!-- Catálogo de películas: títulos de los carruseles -->
+    <string name="movie_section_most_viewed">Más vistas</string>
+    <string name="movie_section_new_releases">Estrenos</string>
+    <string name="movie_section_top_rated">Mejor valoradas</string>
+
+    <!-- Categorías -->
+    <string name="categories_title">Categorías</string>
+    <string name="category_pinned">«%s» fijada al principio</string>
+    <string name="category_unpinned">«%s» ya no está fijada</string>
+
+    <plurals name="movie_count">
+        <item quantity="one">%d película</item>
+        <item quantity="other">%d películas</item>
+    </plurals>
+
+    <!-- Pantalla de TV en vivo -->
+    <string name="tab_category">Categoría</string>
+    <!-- El string "favorites" lleva estrella y no encaja en una pestaña. -->
+    <string name="tab_favorites">Favoritos</string>
+    <string name="player_idle">Elige un canal para empezar</string>
+    <string name="playback_error">No se pudo reproducir este canal</string>
+    <string name="trying_alternative">Buscando alternativa para %1$s…</string>
+    <string name="player_refreshing_stream">El enlace caducó; obteniendo uno nuevo…</string>
+    <string name="share_channel">Compartir canal</string>
+    <string name="quality_badge">%1$dP</string>
+    <string name="video_quality">Calidad de vídeo</string>
+    <string name="no_video_qualities">Este canal se emite en una sola calidad</string>
+    <string name="mute">Silenciar</string>
+    <string name="unmute">Activar el sonido</string>
+    <string name="fullscreen">Pantalla completa</string>
+    <string name="open_menu">Listas y opciones</string>
+
+    <plurals name="channel_count">
+        <item quantity="one">%d canal</item>
+        <item quantity="other">%d canales</item>
+    </plurals>
 </resources>

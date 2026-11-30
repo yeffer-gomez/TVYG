@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Iconos de los botones flotantes del reproductor: al enfocar el fondo pasa a
+     dorado, así que el icono se oscurece para no desaparecer. -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_focused="true" android:color="@color/tv_background" />
+    <item android:color="@color/white" />
+</selector>
