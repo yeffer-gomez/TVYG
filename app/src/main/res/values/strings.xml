@@ -248,4 +248,27 @@
         <item quantity="one">%d canal</item>
         <item quantity="other">%d canales</item>
     </plurals>
+
+    <!-- Control parental (+18) -->
+    <string name="accept">Aceptar</string>
+    <string name="parental_title">Control parental</string>
+    <string name="parental_menu">Control parental</string>
+    <string name="parental_enter_pin">Introduce el PIN de 4 dígitos para entrar en la categoría +18.</string>
+    <string name="parental_create_title">Crear PIN parental</string>
+    <string name="parental_create_message">Elige un PIN de 4 dígitos para proteger la categoría +18.</string>
+    <string name="parental_new_pin_title">Nuevo PIN</string>
+    <string name="parental_new_pin_message">Elige el nuevo PIN de 4 dígitos.</string>
+    <string name="parental_pin_hint">PIN de 4 dígitos</string>
+    <string name="parental_pin_confirm_hint">Repite el PIN</string>
+    <string name="parental_error_length">El PIN debe tener exactamente 4 dígitos.</string>
+    <string name="parental_error_mismatch">Los PIN no coinciden.</string>
+    <string name="parental_error_wrong">PIN incorrecto.</string>
+    <string name="parental_pin_saved">PIN parental guardado</string>
+    <string name="parental_pin_removed">PIN parental eliminado</string>
+    <string name="parental_locked">Categoría +18 bloqueada</string>
+    <string name="parental_lock_now">Bloquear ahora</string>
+    <string name="parental_change_pin">Cambiar PIN</string>
+    <string name="parental_remove_pin">Quitar PIN</string>
+    <string name="parental_remove_confirm">¿Quitar el PIN parental? La categoría +18 volverá a estar bloqueada.</string>
+    <string name="parental_remove">Quitar</string>
 </resources>

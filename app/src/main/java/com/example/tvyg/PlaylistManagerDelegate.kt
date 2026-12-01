@@ -9,6 +9,9 @@ import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import com.example.tvyg.m3u.Playlist
+import com.example.tvyg.m3u.Section
+import com.example.tvyg.parental.ParentalControl
+import com.example.tvyg.parental.ParentalPinDialog
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 
 /**
@@ -68,6 +71,8 @@ class PlaylistManagerDelegate(
             // La rejilla ya ofrece "Recientes" como chip: allí sobra en el menú.
             menu.findItem(R.id.action_recents).isVisible = supportsRecents
             menu.findItem(R.id.action_recents).isEnabled = !catalog.recents.isEmpty()
+            // El +18 protegido existe en la lista de Xuper (TV en vivo).
+            menu.findItem(R.id.action_parental).isVisible = catalog.section == Section.LIVE
 
             setOnMenuItemClickListener { item ->
                 when (item.itemId) {
@@ -76,6 +81,7 @@ class PlaylistManagerDelegate(
                     R.id.action_refresh -> host.onRefreshRequested()
                     R.id.action_recents -> host.onRecentsRequested()
                     R.id.action_categories -> showCategoriesDialog()
+                    R.id.action_parental -> showParentalControl()
                     R.id.action_delete -> confirmDeleteSelected()
                 }
                 true
@@ -141,6 +147,80 @@ class PlaylistManagerDelegate(
                 )
                 host.onCategoryOrderChanged()
             }
+            .setNegativeButton(R.string.cancel, null)
+            .show()
+    }
+
+    /**
+     * Ajustes del PIN parental. Sin PIN configurado se crea; con PIN hay que
+     * introducirlo antes de poder cambiarlo, quitarlo o volver a bloquear.
+     */
+    private fun showParentalControl() {
+        val parental = ParentalControl.get(activity)
+
+        if (!parental.hasPin) {
+            ParentalPinDialog.create(
+                context = activity,
+                title = activity.getString(R.string.parental_create_title),
+                message = activity.getString(R.string.parental_create_message)
+            ) { pin ->
+                parental.setPin(pin)
+                Toast.makeText(activity, R.string.parental_pin_saved, Toast.LENGTH_SHORT).show()
+                host.onCategoryOrderChanged()
+            }
+            return
+        }
+
+        ParentalPinDialog.verify(
+            context = activity,
+            parental = parental,
+            onVerified = { showParentalOptions(parental) },
+            unlockOnSuccess = false
+        )
+    }
+
+    private fun showParentalOptions(parental: ParentalControl) {
+        val labels = mutableListOf<String>()
+        val actions = mutableListOf<() -> Unit>()
+
+        if (parental.isUnlocked) {
+            labels += activity.getString(R.string.parental_lock_now)
+            actions += {
+                parental.lock()
+                Toast.makeText(activity, R.string.parental_locked, Toast.LENGTH_SHORT).show()
+                host.onCategoryOrderChanged()
+            }
+        }
+
+        labels += activity.getString(R.string.parental_change_pin)
+        actions += {
+            ParentalPinDialog.create(
+                context = activity,
+                title = activity.getString(R.string.parental_new_pin_title),
+                message = activity.getString(R.string.parental_new_pin_message)
+            ) { pin ->
+                parental.setPin(pin)
+                Toast.makeText(activity, R.string.parental_pin_saved, Toast.LENGTH_SHORT).show()
+            }
+        }
+
+        labels += activity.getString(R.string.parental_remove_pin)
+        actions += {
+            MaterialAlertDialogBuilder(activity)
+                .setTitle(R.string.parental_remove_pin)
+                .setMessage(R.string.parental_remove_confirm)
+                .setPositiveButton(R.string.parental_remove) { _, _ ->
+                    parental.clearPin()
+                    Toast.makeText(activity, R.string.parental_pin_removed, Toast.LENGTH_SHORT).show()
+                    host.onCategoryOrderChanged()
+                }
+                .setNegativeButton(R.string.cancel, null)
+                .show()
+        }
+
+        MaterialAlertDialogBuilder(activity)
+            .setTitle(R.string.parental_title)
+            .setItems(labels.toTypedArray()) { _, which -> actions[which]() }
             .setNegativeButton(R.string.cancel, null)
             .show()
     }

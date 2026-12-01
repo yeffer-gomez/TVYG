@@ -12,6 +12,7 @@ import com.example.tvyg.m3u.PlaylistLoader
 import com.example.tvyg.m3u.PlaylistRepository
 import com.example.tvyg.m3u.Section
 import com.example.tvyg.m3u.categoryNamesByPopularity
+import com.example.tvyg.parental.ParentalControl
 import com.example.tvyg.tmdb.MetadataEnricher
 import com.example.tvyg.tmdb.MovieMetadataStore
 import com.example.tvyg.tmdb.TmdbMetadata
@@ -210,6 +211,19 @@ class ChannelCatalog(context: Context, val section: Section) {
      */
     fun availableCategories(): List<String> = categoryNamesByPopularity(allChannels)
 
+    /**
+     * Canales que pueden mostrarse con el control parental en el estado actual.
+     *
+     * Bloqueado no significa solo ocultar la categoría «18+»: sus canales
+     * tampoco pueden aparecer en «Todos», favoritos, recientes ni en el
+     * buscador, porque bastaría con buscarlos por nombre para saltarse el PIN.
+     */
+    fun visibleChannels(includeAdult: Boolean): List<M3uChannel> =
+        if (includeAdult) allChannels else allChannels.filterNot(ParentalControl::isAdultChannel)
+
+    fun visibleChannelCount(includeAdult: Boolean): Int =
+        visibleChannels(includeAdult).size
+
     /** Deja el catálogo vacío sin pasar por el filtrado, para los estados de error. */
     fun clear() {
         allChannels = emptyList()
@@ -253,17 +267,20 @@ class ChannelCatalog(context: Context, val section: Section) {
      * traer miles de canales y el buscador dispara en cada tecla.
      *
      * @param playingUrl canal que está sonando, para que la fila salga marcada.
+     * @param includeAdult si el control parental está desbloqueado en esta sesión.
      */
     suspend fun filter(
         query: String,
         filter: ChannelFilter,
-        playingUrl: String? = null
+        playingUrl: String? = null,
+        includeAdult: Boolean = true
     ): FilterResult = withContext(Dispatchers.Default) {
+        val source = visibleChannels(includeAdult)
         val inFilter = when (filter) {
-            ChannelFilter.All -> allChannels
-            ChannelFilter.Favorites -> allChannels.filter { favorites.isFavorite(it) }
-            ChannelFilter.Recents -> recents.filter(allChannels)
-            is ChannelFilter.Category -> allChannels.filter { it.belongsTo(filter.name) }
+            ChannelFilter.All -> source
+            ChannelFilter.Favorites -> source.filter { favorites.isFavorite(it) }
+            ChannelFilter.Recents -> recents.filter(source)
+            is ChannelFilter.Category -> source.filter { it.belongsTo(filter.name) }
         }
 
         val matching = if (query.isEmpty()) {

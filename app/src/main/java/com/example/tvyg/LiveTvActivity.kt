@@ -30,6 +30,8 @@ import androidx.recyclerview.widget.RecyclerView
 import com.example.tvyg.databinding.ActivityLiveTvBinding
 import com.example.tvyg.m3u.M3uChannel
 import com.example.tvyg.m3u.Section
+import com.example.tvyg.parental.ParentalControl
+import com.example.tvyg.parental.ParentalPinDialog
 import com.example.tvyg.player.ChannelPlayer
 import com.example.tvyg.xuper.XuperPlugin
 import com.example.tvyg.xuper.XuperProtocol
@@ -61,6 +63,7 @@ class LiveTvActivity : AppCompatActivity() {
 
     private val player by lazy { ChannelPlayer(this, isVod = false) }
     private val xuper by lazy { XuperPlugin(this) }
+    private val parental by lazy { ParentalControl.get(this) }
 
     private var selectedCategory = CHIP_ALL
     /** Nombre de la categoría elegida; el orden cambia al llegar más columnas de Xuper. */
@@ -135,7 +138,8 @@ class LiveTvActivity : AppCompatActivity() {
         super.onResume()
         if (catalog.allChannels.isEmpty()) return
 
-        val lastSeen = catalog.recents.filter(catalog.allChannels).firstOrNull()
+        val visible = catalog.visibleChannels(parental.isUnlocked)
+        val lastSeen = catalog.recents.filter(visible).firstOrNull()
         if (lastSeen != null && lastSeen.url != playingChannel?.url) {
             selectChannel(lastSeen, record = false)
         } else {
@@ -231,14 +235,7 @@ class LiveTvActivity : AppCompatActivity() {
         binding.skeletonRecyclerView?.adapter = skeletonAdapter
 
         categoryAdapter = LiveTvCategoryAdapter(
-            onSelected = { position ->
-                selectedCategory = position
-                selectedCategoryName = catalog.categories.getOrNull(position - FIXED_CHIPS)
-                showingRecents = false
-                // El foco se queda en la categoría elegida: con el mando se
-                // quiere seguir bajando/ subiendo por el menú lateral.
-                scheduleFilter(delayMs = 0, focusFirstItem = false)
-            },
+            onSelected = { position -> selectCategoryWithPin(position) },
             onLongPress = { position -> togglePinnedCategory(position) }
         )
         binding.categoryRecyclerView.layoutManager = LinearLayoutManager(this)
@@ -742,7 +739,9 @@ class LiveTvActivity : AppCompatActivity() {
         selectedCategory = position ?: CHIP_ALL
         if (position == null) selectedCategoryName = null
 
-        val chips = listOf(getString(R.string.all_categories_count, catalog.allChannels.size))
+        val chips = listOf(
+            getString(R.string.all_categories_count, catalog.visibleChannelCount(parental.isUnlocked))
+        )
         categoryAdapter.submit(chips + catalog.categories, selectedCategory)
         scheduleFilter(delayMs = 0, focusFirstItem = false)
 
@@ -788,7 +787,7 @@ class LiveTvActivity : AppCompatActivity() {
     private fun startInitialChannel() {
         if (playingChannel != null) return
 
-        val channels = catalog.allChannels
+        val channels = catalog.visibleChannels(parental.isUnlocked)
         val restored = pendingChannelUrl?.let { url -> channels.firstOrNull { it.url == url } }
         pendingChannelUrl = null
 
@@ -808,9 +807,11 @@ class LiveTvActivity : AppCompatActivity() {
         channelAdapter.submitList(emptyList())
     }
 
-    /** El primer chip lleva el total, así el contador no gasta una fila propia. */
+    /** El primer chip lleva el total visible, así el contador no gasta una fila propia. */
     private fun submitChips() {
-        val chips = listOf(getString(R.string.all_categories_count, catalog.allChannels.size))
+        val chips = listOf(
+            getString(R.string.all_categories_count, catalog.visibleChannelCount(parental.isUnlocked))
+        )
         categoryAdapter.submit(chips + catalog.categories, CHIP_ALL)
         binding.categoryRecyclerView.scrollToPosition(0)
     }
@@ -847,7 +848,7 @@ class LiveTvActivity : AppCompatActivity() {
     private suspend fun applyFilters(focusFirstItem: Boolean) {
         val query = binding.searchEditText.text.toString().trim()
         val filter = currentFilter()
-        val result = catalog.filter(query, filter, playingChannel?.url)
+        val result = catalog.filter(query, filter, playingChannel?.url, parental.isUnlocked)
 
         channelAdapter.submitList(result.items) {
             if (focusFirstItem) focusFirstItemOnTelevision(result.items.isNotEmpty())
@@ -893,6 +894,61 @@ class LiveTvActivity : AppCompatActivity() {
         else -> catalog.categories.getOrNull(selectedCategory - FIXED_CHIPS)
             ?.let { ChannelFilter.Category(it) }
             ?: ChannelFilter.All
+    }
+
+    /**
+     * Cambia de categoría. La «18+» pide PIN si no se ha desbloqueado ya en esta
+     * sesión: el adaptador mantiene la selección anterior mientras se resuelve
+     * el diálogo (devolvemos false) para no mostrar una lista protegida.
+     */
+    private fun selectCategoryWithPin(position: Int): Boolean {
+        val name = catalog.categories.getOrNull(position - FIXED_CHIPS)
+        if (name == null || !ParentalControl.isAdultCategory(name) || parental.isUnlocked) {
+            applyCategory(position)
+            return true
+        }
+
+        val enter = {
+            applyCategory(position)
+            refreshChipsAfterParentalChange()
+        }
+        if (parental.hasPin) {
+            ParentalPinDialog.verify(this, parental, enter)
+        } else {
+            ParentalPinDialog.create(
+                context = this,
+                title = getString(R.string.parental_create_title),
+                message = getString(R.string.parental_create_message)
+            ) { pin ->
+                parental.setPin(pin)
+                parental.unlock(pin)
+                enter()
+            }
+        }
+        return false
+    }
+
+    private fun applyCategory(position: Int) {
+        selectedCategory = position
+        selectedCategoryName = catalog.categories.getOrNull(position - FIXED_CHIPS)
+        showingRecents = false
+        categoryAdapter.select(position)
+        // El foco se queda en la categoría elegida: con el mando se quiere
+        // seguir bajando/subiendo por el menú lateral.
+        scheduleFilter(delayMs = 0, focusFirstItem = false)
+    }
+
+    /** Cambia el total de «Todos» y vuelve a pintar al desbloquear o bloquear. */
+    private fun refreshChipsAfterParentalChange() {
+        val chips = listOf(
+            getString(R.string.all_categories_count, catalog.visibleChannelCount(parental.isUnlocked))
+        ) + catalog.categories
+        categoryAdapter.submit(chips, selectedCategory)
+        scheduleFilter(delayMs = 0, focusFirstItem = false)
+        binding.categoryRecyclerView.post {
+            binding.categoryRecyclerView.findViewHolderForAdapterPosition(selectedCategory)
+                ?.itemView?.requestFocus()
+        }
     }
 
     /** Pulsación larga sobre un chip: lo fija al principio o lo suelta. */

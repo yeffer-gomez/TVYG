@@ -42,6 +42,7 @@ import com.example.tvyg.m3u.M3uChannel
 import com.example.tvyg.m3u.M3uParser
 import com.example.tvyg.m3u.PlaylistRepository
 import com.example.tvyg.m3u.Section
+import com.example.tvyg.parental.ParentalControl
 import com.example.tvyg.xuper.XuperPlugin
 import com.example.tvyg.xuper.XuperProtocol
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
@@ -235,18 +236,29 @@ class ActivityMediaPlayer : AppCompatActivity() {
                 }
             }
 
-            if (channels.isEmpty()) {
+            // Si el proceso murió, el PIN vuelve a estar bloqueado: reconstruir
+            // el panel con la caché completa filtraría el +18 por la búsquedita.
+            val visible = if (section == Section.LIVE && !ParentalControl.get(
+                    this@ActivityMediaPlayer
+                ).isUnlocked
+            ) {
+                channels.filterNot(ParentalControl::isAdultChannel)
+            } else {
+                channels
+            }
+
+            if (visible.isEmpty()) {
                 // Sin lista que mostrar, el panel solo estorba sobre el vídeo.
                 binding.channelPanel.post { if (panelVisible) hidePanel() }
                 return@launch
             }
 
-            ChannelStore.set(channels, playlist.name)
+            ChannelStore.set(visible, playlist.name)
             currentChannel = ChannelStore.find(url)
             binding.panelTitle.text = playlist.name
-            panelAdapter.submit(channels)
+            panelAdapter.submit(visible)
             panelAdapter.setPlayingUrl(url)
-            updatePanelSubtitle(channels.size)
+            updatePanelSubtitle(visible.size)
         }
     }
 

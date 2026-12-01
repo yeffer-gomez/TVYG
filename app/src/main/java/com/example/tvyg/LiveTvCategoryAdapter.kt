@@ -15,7 +15,8 @@ import androidx.recyclerview.widget.RecyclerView
  * del elemento y el foco del mando.
  */
 class LiveTvCategoryAdapter(
-    private val onSelected: (position: Int) -> Unit,
+    /** Devuelve false para rechazar el cambio (p. ej. el PIN de +18 está pendiente). */
+    private val onSelected: (position: Int) -> Boolean,
     /** Pulsación larga: fija la categoría al principio. */
     private val onLongPress: ((position: Int) -> Unit)? = null
 ) : RecyclerView.Adapter<LiveTvCategoryAdapter.ViewHolder>() {
@@ -30,6 +31,15 @@ class LiveTvCategoryAdapter(
         notifyDataSetChanged()
     }
 
+    /** Marca una categoría sin volver a avisar (tras confirmar el PIN, por ejemplo). */
+    fun select(position: Int) {
+        if (position == selectedPosition) return
+        val previous = selectedPosition
+        selectedPosition = position
+        notifyItemChanged(previous)
+        notifyItemChanged(position)
+    }
+
     inner class ViewHolder(view: View) : RecyclerView.ViewHolder(view) {
         val label: TextView = view.findViewById(R.id.categoryLabel)
 
@@ -38,11 +48,8 @@ class LiveTvCategoryAdapter(
                 val position = bindingAdapterPosition
                 if (position == RecyclerView.NO_POSITION) return@setOnClickListener
                 if (position == selectedPosition) return@setOnClickListener
-                val previous = selectedPosition
-                selectedPosition = position
-                notifyItemChanged(previous)
-                notifyItemChanged(position)
-                onSelected(position)
+                if (!onSelected(position)) return@setOnClickListener
+                select(position)
             }
 
             view.setOnLongClickListener {
