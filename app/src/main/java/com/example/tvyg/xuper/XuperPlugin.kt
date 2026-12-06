@@ -1,6 +1,7 @@
 package com.example.tvyg.xuper
 
 import android.content.Context
+import android.util.Log
 import com.example.tvyg.xuper.XuperProtocol.array
 import com.example.tvyg.xuper.XuperProtocol.obj
 import com.example.tvyg.xuper.XuperProtocol.objects
@@ -613,7 +614,13 @@ class XuperPlugin(context: Context) {
 
     // --------------------------------------------------------------- Sesión
 
-    private suspend fun ensureSession(): Session {
+    /**
+     * El portal puede devolver portal200001 también en plena activación (cuando
+     * la versión deja de estar en uso), antes de que exista un userId Token.
+     * En ese caso no hay sesión que renovar: solo cabe repetir la activación
+     * completa con otra identidad de dispositivo.
+     */
+    private suspend fun ensureSession(allowRenew: Boolean = true): Session {
         cachedSession?.let { return it }
         val saved = Session(
             prefs.getString(KEY_USER_ID, "").orEmpty(),
@@ -625,50 +632,60 @@ class XuperPlugin(context: Context) {
             return saved
         }
         val savedSn = saved.sn
-        if (savedSn.isNotBlank()) {
-            val answer = rawCall(
-                "v8/active",
-                XuperProtocol.activeBean(""),
-                Session("", "", savedSn),
+        try {
+            if (savedSn.isNotBlank()) {
+                val answer = rawCall(
+                    "v8/active",
+                    XuperProtocol.activeBean(""),
+                    Session("", "", savedSn),
+                    authenticated = false
+                )
+                val userId = answer.string("userId")
+                val userToken = answer.string("userToken")
+                if (userId.isNotBlank() && userToken.isNotBlank()) {
+                    val session = Session(userId, userToken, savedSn)
+                    saveSession(session)
+                    return session
+                }
+                clearCredentials()
+            }
+
+            val device = loadDevice() ?: XuperProtocol.buildFingerprint().also { saveDevice(it) }
+            val tokenAnswer = rawCall(
+                "v3/snToken",
+                device,
+                Session("", "", ""),
                 authenticated = false
             )
-            val userId = answer.string("userId")
-            val userToken = answer.string("userToken")
-            if (userId.isNotBlank() && userToken.isNotBlank()) {
-                val session = Session(userId, userToken, savedSn)
-                saveSession(session)
-                return session
+            val snToken = tokenAnswer.string("snToken")
+            if (snToken.isBlank()) throw XuperException("snToken_failed", "Xuper no devolvió identidad")
+            val sn = (tokenAnswer.string("sn").takeIf { it.isNotBlank() }
+                ?: XuperProtocol.md5(snToken + XuperProtocol.SNTOKEN_SALT)).lowercase()
+            prefs.edit().putString(KEY_SN, sn).apply()
+
+            val active = rawCall(
+                "v8/active",
+                XuperProtocol.activeBean(snToken),
+                Session("", "", sn),
+                authenticated = false
+            )
+            val userId = active.string("userId")
+            val userToken = active.string("userToken")
+            if (userId.isBlank() || userToken.isBlank()) {
+                throw XuperException("active_failed", "Xuper no activó la sesión")
             }
-            clearCredentials()
+            val session = Session(userId, userToken, sn)
+            saveSession(session)
+            return session
+        } catch (e: XuperException) {
+            if (e.code == XuperProtocol.PORTAL_VERSION_DISABLED && allowRenew) {
+                Log.w("TvygXuper", "portal200001 en activación: regenerando identidad y reintentando")
+                prefs.edit().remove(KEY_DEVICE).remove(KEY_SN).remove(KEY_USER_ID).remove(KEY_USER_TOKEN).apply()
+                cachedSession = null
+                return ensureSession(allowRenew = false)
+            }
+            throw e
         }
-
-        val device = loadDevice() ?: XuperProtocol.buildFingerprint().also { saveDevice(it) }
-        val tokenAnswer = rawCall(
-            "v3/snToken",
-            device,
-            Session("", "", ""),
-            authenticated = false
-        )
-        val snToken = tokenAnswer.string("snToken")
-        if (snToken.isBlank()) throw XuperException("snToken_failed", "Xuper no devolvió identidad")
-        val sn = (tokenAnswer.string("sn").takeIf { it.isNotBlank() }
-            ?: XuperProtocol.md5(snToken + XuperProtocol.SNTOKEN_SALT)).lowercase()
-        prefs.edit().putString(KEY_SN, sn).apply()
-
-        val active = rawCall(
-            "v8/active",
-            XuperProtocol.activeBean(snToken),
-            Session("", "", sn),
-            authenticated = false
-        )
-        val userId = active.string("userId")
-        val userToken = active.string("userToken")
-        if (userId.isBlank() || userToken.isBlank()) {
-            throw XuperException("active_failed", "Xuper no activó la sesión")
-        }
-        val session = Session(userId, userToken, sn)
-        saveSession(session)
-        return session
     }
 
     private fun loadDevice(): JsonObject? {
@@ -711,6 +728,13 @@ class XuperPlugin(context: Context) {
                 return rawCall(path, bean, session, authenticated)
             } catch (e: XuperException) {
                 last = e
+                Log.w("TvygXuper", "llamada $path falló intento=$attempt autenticada=$authenticated code=${e.code} msg=${e.message}")
+                if (e.code == XuperProtocol.PORTAL_VERSION_DISABLED) {
+                    if (attempt == 1) throw e
+                    prefs.edit().remove(KEY_DEVICE).remove(KEY_SN).remove(KEY_USER_ID).remove(KEY_USER_TOKEN).apply()
+                    cachedSession = null
+                    continue
+                }
                 if (e.code !in XuperProtocol.DEAD_SESSION_CODES || attempt == 1) throw e
                 clearCredentials()
             }
@@ -738,17 +762,20 @@ class XuperPlugin(context: Context) {
             lastCallMs = System.currentTimeMillis()
             post(path, wire)
         }
-        return XuperProtocol.parseEnvelope(response)
+        return XuperProtocol.parseEnvelope(response, path)
     }
 
     /** Bloqueante: se llama desde `Dispatchers.IO` o desde `withContext(IO)`. */
     private fun post(path: String, wire: String): String {
+        val requestHeaders = XuperProtocol.requestHeaders()
         val headers = Headers.Builder()
             .add("apk", XuperProtocol.APP_ID)
             .add("apkVer", XuperProtocol.APK_VER_HEADER)
             .add("spkgVer", XuperProtocol.SPKG_VER)
             .add("User-Agent", XuperProtocol.USER_AGENT)
             .add("Content-Type", "application/json;charset=utf-8")
+            .add("X-Request-Trace", requestHeaders.getValue("X-Request-Trace"))
+            .add("X-Client-Meta", requestHeaders.getValue("X-Client-Meta"))
             .build()
         val requestBody = RequestBody.create(MEDIA_TYPE, wire)
         var lastError: IOException? = null

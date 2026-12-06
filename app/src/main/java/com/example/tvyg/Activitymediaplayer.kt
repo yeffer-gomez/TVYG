@@ -45,6 +45,8 @@ import com.example.tvyg.m3u.Section
 import com.example.tvyg.parental.ParentalControl
 import com.example.tvyg.xuper.XuperPlugin
 import com.example.tvyg.xuper.XuperProtocol
+import com.example.tvyg.xuperpro.XuperProPlugin
+import com.example.tvyg.xuperpro.XuperProProtocol
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.snackbar.Snackbar
 import kotlinx.coroutines.CancellationException
@@ -76,6 +78,8 @@ class ActivityMediaPlayer : AppCompatActivity() {
 
     /** Solo se crea si se abre un canal de Xuper; comparte la sesión con la app. */
     private val xuper by lazy { XuperPlugin(this) }
+    /** Cliente de la fuente adicional Xuper Pro, con sesión propia. */
+    private val xuperPro by lazy { XuperProPlugin(this) }
     private var xuperPlayJob: Job? = null
 
     /** null mientras la actividad está parada: el vídeo no debe seguir descargando. */
@@ -221,18 +225,26 @@ class ActivityMediaPlayer : AppCompatActivity() {
                 return@launch
             }
 
-            val channels = if (playlist.isXuper) {
-                // Xuper no cachea una M3U: se recompone su catálogo (o se lee el
-                // guardado) para que el panel siga teniendo canales.
-                ChannelCatalog(this@ActivityMediaPlayer, section)
-                    .loadXuperLive(force = false)
-                    .channels
-            } else {
-                val content = withContext(Dispatchers.IO) { repository.readCache(playlist) }
-                if (content == null) {
-                    emptyList()
-                } else {
-                    withContext(Dispatchers.Default) { M3uParser.parse(content) }
+            val channels = when {
+                playlist.isXuper -> {
+                    // Xuper no cachea una M3U: se recompone su catálogo (o se lee el
+                    // guardado) para que el panel siga teniendo canales.
+                    ChannelCatalog(this@ActivityMediaPlayer, section)
+                        .loadXuperLive(force = false)
+                        .channels
+                }
+                playlist.isXuperPro -> {
+                    ChannelCatalog(this@ActivityMediaPlayer, section)
+                        .loadXuperProLive(force = false)
+                        .channels
+                }
+                else -> {
+                    val content = withContext(Dispatchers.IO) { repository.readCache(playlist) }
+                    if (content == null) {
+                        emptyList()
+                    } else {
+                        withContext(Dispatchers.Default) { M3uParser.parse(content) }
+                    }
                 }
             }
 
@@ -799,22 +811,75 @@ class ActivityMediaPlayer : AppCompatActivity() {
         val autoplay = autoPlay
         val originalUrl = url
 
-        // Los directos de Xuper llegan como `xuperlive:<código>`: la firma del
-        // CDN se genera aquí, al abrirlos, y nunca se guarda en favoritos ni en
-        // la lista del panel. `currentChannel` sigue siendo el canal lógico.
+        // Los directos de Xuper llegan como `xuperlive:<código>` y los de Xuper
+        // Pro como `xupro_live:<código>`: la firma del CDN se genera aquí, al
+        // abrirlos, y nunca se guarda en favoritos ni en la lista del panel.
+        // `currentChannel` sigue siendo el canal lógico.
         val liveCode = if (!isVod) XuperProtocol.liveCode(originalUrl) else null
-        if (liveCode != null) {
+        val proLiveCode = if (!isVod) XuperProProtocol.liveCode(originalUrl) else null
+        if (liveCode != null || proLiveCode != null) {
             xuperPlayJob?.cancel()
             binding.playerProgress.visibility = View.VISIBLE
             channelPlayer.exo?.stop()
             channelPlayer.exo?.clearMediaItems()
             xuperPlayJob = lifecycleScope.launch {
                 val playable = try {
-                    withContext(Dispatchers.IO) { xuper.resolveLive(liveCode, forceXuper) }
+                    withContext(Dispatchers.IO) {
+                        if (proLiveCode != null) xuperPro.resolveLive(proLiveCode, forceXuper)
+                        else xuper.resolveLive(liveCode!!, forceXuper)
+                    }
                 } catch (e: CancellationException) {
                     return@launch
                 } catch (e: Exception) {
-                    if (!isFinishing && !isDestroyed) showMessage(getString(R.string.xuper_failed))
+                    if (!isFinishing && !isDestroyed) {
+                        showMessage(
+                            getString(
+                                if (proLiveCode != null) R.string.xuper_pro_failed
+                                else R.string.xuper_failed
+                            )
+                        )
+                    }
+                    return@launch
+                }
+                if (isFinishing || isDestroyed || originalUrl != url) return@launch
+                binding.playerProgress.visibility = View.GONE
+                channelPlayer.play(
+                    url = playable.url,
+                    title = channelName.ifBlank { getString(R.string.now_playing_fallback) },
+                    station = ChannelStore.playlistName,
+                    resumeFrom = resume,
+                    autoPlay = autoplay,
+                    headersOverride = playable.headers
+                )
+            }
+            return
+        }
+
+        // VOD refs: xuper:... / xupro:...
+        val xuperVodRef = if (isVod) XuperProtocol.unwrap(originalUrl) else null
+        val xuperProVodRef = if (isVod) XuperProProtocol.unwrapVod(originalUrl) else null
+        if (xuperVodRef != null || xuperProVodRef != null) {
+            xuperPlayJob?.cancel()
+            binding.playerProgress.visibility = View.VISIBLE
+            channelPlayer.exo?.stop()
+            channelPlayer.exo?.clearMediaItems()
+            xuperPlayJob = lifecycleScope.launch {
+                val playable = try {
+                    withContext(Dispatchers.IO) {
+                        if (xuperProVodRef != null) xuperPro.resolve(xuperProVodRef)
+                        else xuper.resolve(xuperVodRef!!)
+                    }
+                } catch (e: CancellationException) {
+                    return@launch
+                } catch (e: Exception) {
+                    if (!isFinishing && !isDestroyed) {
+                        showMessage(
+                            getString(
+                                if (xuperProVodRef != null) R.string.xuper_pro_failed
+                                else R.string.xuper_failed
+                            )
+                        )
+                    }
                     return@launch
                 }
                 if (isFinishing || isDestroyed || originalUrl != url) return@launch
@@ -943,7 +1008,8 @@ class ActivityMediaPlayer : AppCompatActivity() {
         // del CDN ya caducado (estos enlaces expiran a las pocas horas): se
         // vuelve a resolver el embed, que genera un token nuevo, antes de
         // rendirse o cambiar de servidor.
-        val xuperLive = !isVod && XuperProtocol.liveCode(url) != null
+        val xuperLive = !isVod &&
+                (XuperProtocol.liveCode(url) != null || XuperProProtocol.liveCode(url) != null)
         val tokenExpired = (isVod || xuperLive) &&
                 httpCode != null && (httpCode == 401 || httpCode == 403)
         if (tokenExpired && reResolveCount < maxReResolves) {

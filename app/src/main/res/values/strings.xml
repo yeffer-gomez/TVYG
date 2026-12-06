@@ -206,6 +206,13 @@
     <string name="xuper_not_found">XuperPlugin no encontró este título</string>
     <string name="xuper_failed">XuperPlugin no está disponible ahora</string>
 
+    <!-- Xuper Pro: fuente adicional portada de xuper-pro-main -->
+    <string name="xuper_pro_server_name">Servidor de Xuper Pro</string>
+    <string name="xuper_pro_source_label">Plugin · Xuper Pro</string>
+    <string name="xuper_pro_playlist_name">Xuper Pro · TV en vivo</string>
+    <string name="xuper_pro_default_group">Xuper Pro</string>
+    <string name="xuper_pro_failed">Xuper Pro no está disponible ahora</string>
+
     <!-- Detalle rediseñado -->
     <string name="new_badge">Nuevo</string>
     <string name="quality_cam">CAM</string>

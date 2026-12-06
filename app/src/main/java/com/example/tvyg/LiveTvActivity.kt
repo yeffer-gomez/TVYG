@@ -35,6 +35,8 @@ import com.example.tvyg.parental.ParentalPinDialog
 import com.example.tvyg.player.ChannelPlayer
 import com.example.tvyg.xuper.XuperPlugin
 import com.example.tvyg.xuper.XuperProtocol
+import com.example.tvyg.xuperpro.XuperProPlugin
+import com.example.tvyg.xuperpro.XuperProProtocol
 import com.google.android.material.tabs.TabLayout
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -63,6 +65,7 @@ class LiveTvActivity : AppCompatActivity() {
 
     private val player by lazy { ChannelPlayer(this, isVod = false) }
     private val xuper by lazy { XuperPlugin(this) }
+    private val xuperPro by lazy { XuperProPlugin(this) }
     private val parental by lazy { ParentalControl.get(this) }
 
     private var selectedCategory = CHIP_ALL
@@ -385,7 +388,8 @@ class LiveTvActivity : AppCompatActivity() {
 
         player.channel = channel
         val liveCode = XuperProtocol.liveCode(channel.url)
-        if (liveCode == null) {
+        val proLiveCode = XuperProProtocol.liveCode(channel.url)
+        if (liveCode == null && proLiveCode == null) {
             player.play(
                 url = channel.url,
                 title = channel.name.ifBlank { getString(R.string.now_playing_fallback) },
@@ -397,15 +401,23 @@ class LiveTvActivity : AppCompatActivity() {
         // El CDN exige una firma nueva por emisión. Se resuelve fuera del hilo
         // principal y se pasan sus cabeceras sin cambiar la URL estable del canal.
         binding.playerPlaceholder.visibility = View.VISIBLE
-        binding.playerPlaceholderText.text =
-            getString(R.string.status_loading, getString(R.string.xuper_source_label))
+        binding.playerPlaceholderText.text = getString(
+            R.string.status_loading,
+            getString(
+                if (proLiveCode != null) R.string.xuper_pro_source_label
+                else R.string.xuper_source_label
+            )
+        )
         xuperResolveJob = lifecycleScope.launch {
             val playable = try {
-                withContext(Dispatchers.IO) { xuper.resolveLive(liveCode) }
+                withContext(Dispatchers.IO) {
+                    if (proLiveCode != null) xuperPro.resolveLive(proLiveCode)
+                    else xuper.resolveLive(liveCode!!)
+                }
             } catch (e: CancellationException) {
                 return@launch
             } catch (e: Exception) {
-                Log.w("TvygXuper", "No se pudo abrir el directo $liveCode", e)
+                Log.w("TvygXuper", "No se pudo abrir el directo ${proLiveCode ?: liveCode}", e)
                 null
             }
             if (isFinishing || isDestroyed || playingChannel?.url != channel.url) return@launch
@@ -642,7 +654,7 @@ class LiveTvActivity : AppCompatActivity() {
                 // Sin red y sin caché no tiene sentido esperar los 20 s del timeout.
                 // Xuper no usa la caché de listas IPTV: se deja intentar por si su
                 // catálogo ya está en memoria.
-                if (!playlist.isXuper && !hasNetwork() && !playlist.isLocalFile &&
+                if (!playlist.isXuperFamily && !hasNetwork() && !playlist.isLocalFile &&
                     catalog.readCache(playlist) == null
                 ) {
                     clearChannels()
@@ -656,10 +668,10 @@ class LiveTvActivity : AppCompatActivity() {
                     return@launch
                 }
 
-                val loaded = if (playlist.isXuper) {
-                    catalog.loadXuperLive(forceDownload)
-                } else {
-                    catalog.load(playlist, forceDownload)
+                val loaded = when {
+                    playlist.isXuper -> catalog.loadXuperLive(forceDownload)
+                    playlist.isXuperPro -> catalog.loadXuperProLive(forceDownload)
+                    else -> catalog.load(playlist, forceDownload)
                 }
                 showChannels()
                 loadGuide(playlist.id, loaded.epgUrl)
@@ -673,13 +685,30 @@ class LiveTvActivity : AppCompatActivity() {
                 } else {
                     startInitialChannel()
                     // Las categorías de Xuper llegan después; la lista ya es usable.
-                    if (playlist.isXuper) enrichXuperCategories()
+                    if (playlist.isXuperFamily) enrichXuperCategories()
                 }
             } catch (e: Exception) {
                 clearChannels()
+                val detail = when (e) {
+                    is com.example.tvyg.xuper.XuperException -> {
+                        if (e.code == "portal200001") {
+                            "${getString(R.string.error_title)}\nXuper: versión del cliente rechazada por el servidor (${e.code})."
+                        } else {
+                            e.message ?: getString(R.string.error_unknown)
+                        }
+                    }
+                    is com.example.tvyg.xuperpro.XuperProException -> {
+                        if (e.code == "portal200001") {
+                            "${getString(R.string.error_title)}\nXuper Pro: versión del cliente rechazada por el servidor (${e.code})."
+                        } else {
+                            e.message
+                        }
+                    }
+                    else -> e.message ?: getString(R.string.error_unknown)
+                }
                 showEmptyState(
                     getString(R.string.error_title),
-                    e.message ?: getString(R.string.error_unknown),
+                    detail,
                     showRetry = true,
                     illustration = R.drawable.ic_empty_error
                 )
@@ -698,15 +727,19 @@ class LiveTvActivity : AppCompatActivity() {
      */
     private fun enrichXuperCategories() {
         xuperEnrichJob?.cancel()
+        val isPro = catalog.selectedPlaylist()?.isXuperPro == true
         xuperEnrichJob = lifecycleScope.launch {
             var lastRefresh = 0L
             try {
-                catalog.enrichXuperLive {
+                val onProgress: (List<M3uChannel>) -> Unit = {
                     val now = SystemClock.elapsedRealtime()
-                    if (now - lastRefresh < XUPER_CHIPS_REFRESH_MS) return@enrichXuperLive
-                    lastRefresh = now
-                    refreshXuperCategories()
+                    if (now - lastRefresh >= XUPER_CHIPS_REFRESH_MS) {
+                        lastRefresh = now
+                        refreshXuperCategories()
+                    }
                 }
+                if (isPro) catalog.enrichXuperProLive(onProgress)
+                else catalog.enrichXuperLive(onProgress)
                 refreshXuperCategories()
             } catch (e: CancellationException) {
                 throw e
@@ -718,7 +751,7 @@ class LiveTvActivity : AppCompatActivity() {
 
     /** Repinta el menú lateral sin cambiar de lista ni interrumpir el canal actual. */
     private fun refreshXuperCategories() {
-        if (catalog.selectedPlaylist()?.isXuper != true) return
+        if (catalog.selectedPlaylist()?.isXuperFamily != true) return
         if (catalog.categories.isEmpty()) return
 
         val sidebar = binding.categoryRecyclerView

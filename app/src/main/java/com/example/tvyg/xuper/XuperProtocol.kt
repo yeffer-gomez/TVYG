@@ -1,5 +1,6 @@
 package com.example.tvyg.xuper
 
+import android.util.Log
 import com.google.gson.JsonArray
 import com.google.gson.JsonElement
 import com.google.gson.JsonObject
@@ -24,26 +25,61 @@ internal object XuperProtocol {
     const val HOST_PRIMARY = "osuhk.m3x8o50te.com"
     const val HOST_FALLBACK = "oogoy.f30c96w8.com"
     const val APP_ID = "com.android.msandroid"
-    const val APK_VERSION = "49902"
-    const val APK_VER_HEADER = "43404"
+    // Versión de cliente vigente en el portal. La anterior (49902/43404) fue
+    // retirada: el servidor respondía portal200001 ("versión ya no disponible").
+    const val APK_VERSION = "49920"
+    const val APK_VER_HEADER = "49920"
     const val SPKG_VER = "2025-08-07 05:40:11_36_16_"
     const val PORTAL_CODE = "masnew"
     const val USER_AGENT = "okhttp/3.12.12"
     const val USER_AGENT_CDN = "Ranger/4.9.4-17294ac0"
     const val FIXED_MAC = "02:00:00:00:00:00"
     const val SNTOKEN_SALT = "ntFT65w6itH!lHCPw7D=@qnsFC5adD28"
-    const val MAGIS_KEY_HEX = "e7af1ed7de1ffddd7bd3fe37ebdffde9ef3fe1ae39edfeb8"
+    // Clave de transporte que el portal acepta junto a 49920 (la antigua
+    // e7af1ed7… también devolvía portal200001).
+    const val MAGIS_KEY_HEX = "db5ddfdb869cff5e1beffe1cd37fdadb4f7fdfcdde69dd5b"
+    const val CLIENT_META_CIPHERTEXT = "p1dfai0pRX+vtZos8omatm5pbt9aDCA47wvSGInW+lEfTemVH4UvXg=="
     const val REF_PREFIX = "magis1:"
     const val URL_PREFIX = "xuper:"
     const val LIVE_URL_PREFIX = "xuperlive:"
     const val LIVE_ROOT = "masnew_live"
-    const val LIVE_APP_VERSION_HEADER = "49902"
+    const val LIVE_APP_VERSION_HEADER = "49920"
     const val LIVE_X_BUFFER = "0"
     const val MIN_CALL_SPACING_MS = 400L
     val DEAD_SESSION_CODES = setOf("aaa100027", "aaa100028")
+    const val PORTAL_VERSION_DISABLED = "portal200001"
 
     private val secureRandom = SecureRandom()
     private val desKey by lazy { SecretKeySpec(hexToBytes(MAGIS_KEY_HEX), "DESede") }
+
+    /** Semilla descifrada de `X-Client-Meta`, igual que en Xuper Pro. */
+    private val clientSeed by lazy {
+        try {
+            val cipher = Cipher.getInstance("DESede/ECB/PKCS5Padding")
+            cipher.init(Cipher.DECRYPT_MODE, desKey)
+            String(cipher.doFinal(base64Decode(CLIENT_META_CIPHERTEXT)), Charsets.UTF_8)
+        } catch (e: Exception) {
+            Log.w("TvygXuper", "No se pudo descifrar clientSeed", e)
+            ""
+        }
+    }
+
+    fun requestHeaders(): Map<String, String> {
+        val hex = randomHex(16).toCharArray()
+        hex[12] = '4'
+        hex[16] = "89ab"[(hex[16].digitToInt(16) and 3)]
+        val trace = buildString(36) {
+            append(hex.concatToString(0, 8)); append('-')
+            append(hex.concatToString(8, 12)); append('-')
+            append(hex.concatToString(12, 16)); append('-')
+            append(hex.concatToString(16, 20)); append('-')
+            append(hex.concatToString(20, 32))
+        }
+        return mapOf(
+            "X-Request-Trace" to trace,
+            "X-Client-Meta" to md5(trace + clientSeed)
+        )
+    }
 
     // ------------------------------------------------------------ Referencias
 
@@ -259,11 +295,12 @@ internal object XuperProtocol {
     // ------------------------------------------------------------Respuesta
 
     /** Acepta `data` cifrado (string), objeto directo o la propia envoltura. */
-    fun parseEnvelope(text: String): JsonObject {
+    fun parseEnvelope(text: String, path: String = ""): JsonObject {
         val outer = JsonParser().parse(text).asJsonObject
         val code = outer.string("returnCode")
         if (code.isNotBlank() && code != "0") {
             val message = outer.string("msg").ifBlank { outer.string("message") }
+            Log.w("TvygXuper", "portal error path=$path returnCode=$code msg=$message raw=${text.take(600)}")
             throw XuperException(code, message.ifBlank { "Xuper devolvió $code" })
         }
         val data = outer.get("data")

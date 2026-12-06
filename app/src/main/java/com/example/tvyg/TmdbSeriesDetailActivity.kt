@@ -26,6 +26,8 @@ import com.example.tvyg.tmdb.TmdbClient
 import com.example.tvyg.tmdb.TvDetails
 import com.example.tvyg.xuper.XuperPlugin
 import com.example.tvyg.xuper.XuperProtocol
+import com.example.tvyg.xuperpro.XuperProPlugin
+import com.example.tvyg.xuperpro.XuperProProtocol
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -49,6 +51,7 @@ class TmdbSeriesDetailActivity : AppCompatActivity() {
      *  lazy es imprescindible: durante la inicialización de campos de la Activity
      *  `this` todavía no tiene Context y `applicationContext` es null. */
     private val xuper: XuperPlugin by lazy { XuperPlugin(this) }
+    private val xuperPro: XuperProPlugin by lazy { XuperProPlugin(this) }
 
     /** Temporada ya convertida a filas de la lista (backend Bix o Xuper). */
     private data class SeasonUi(
@@ -59,6 +62,7 @@ class TmdbSeriesDetailActivity : AppCompatActivity() {
 
     /** Servidor de Xuper ofrecido para cada capítulo, clave = nombre del capítulo. */
     private var xuperServers: Map<String, M3uChannel> = emptyMap()
+    private var xuperProServers: Map<String, M3uChannel> = emptyMap()
 
     /** Placeholder shimmer para las imágenes que siguen cargando. */
     private val shimmer = ShimmerDrawable()
@@ -359,6 +363,11 @@ class TmdbSeriesDetailActivity : AppCompatActivity() {
                 } catch (e: Exception) {
                     emptyList()
                 }
+                val xuperProSeries = try {
+                    xuperPro.findSeriesSeasons(seriesName, seriesOriginalName, seriesYear)
+                } catch (e: Exception) {
+                    emptyList()
+                }
 
                 // temporada -> capítulo -> referencia Xuper envuelta para el store.
                 val xuperRefs = HashMap<Int, MutableMap<Int, String>>()
@@ -370,8 +379,18 @@ class TmdbSeriesDetailActivity : AppCompatActivity() {
                         byEpisode[chapter.number] = XuperProtocol.wrap(ref)
                     }
                 }
+                val xuperProRefs = HashMap<Int, MutableMap<Int, String>>()
+                for (series in xuperProSeries) {
+                    val seasonNumber = series.season ?: continue
+                    val byEpisode = xuperProRefs.getOrPut(seasonNumber) { HashMap() }
+                    for (chapter in series.chapters) {
+                        val ref = XuperProProtocol.withEpisode(series.ref, chapter.number) ?: series.ref
+                        byEpisode[chapter.number] = XuperProProtocol.wrapVod(ref)
+                    }
+                }
 
                 val servers = HashMap<String, M3uChannel>()
+                val serversPro = HashMap<String, M3uChannel>()
                 val backendSeasons = backendRaw.mapIndexed { index, season ->
                     val seasonNumber = season.seasonNumber(index)
                     val episodes = season.episodes.map { episode ->
@@ -383,6 +402,13 @@ class TmdbSeriesDetailActivity : AppCompatActivity() {
                                 group = getString(R.string.xuper_source_label)
                             )
                         }
+                        xuperProRefs[seasonNumber]?.get(channel.number)?.let { ref ->
+                            serversPro[channel.name] = M3uChannel(
+                                name = getString(R.string.xuper_pro_server_name),
+                                url = ref,
+                                group = getString(R.string.xuper_pro_source_label)
+                            )
+                        }
                         channel
                     }
                     SeasonUi(
@@ -392,6 +418,7 @@ class TmdbSeriesDetailActivity : AppCompatActivity() {
                     )
                 }
                 xuperServers = servers
+                xuperProServers = serversPro
 
                 // Si Bix no trae temporadas, Xuper sigue pudiendo poblar la
                 // ficha, pero entonces sí muestra todas las que publica.
@@ -508,9 +535,8 @@ class TmdbSeriesDetailActivity : AppCompatActivity() {
     }
 
     /**
-     * Al tocar un capítulo se ofrecen sus servidores, igual que en películas:
-     * el del backend (Directo) y XuperPlugin cuando publica ese capítulo. Si el
-     * capítulo solo existe en Xuper, se ofrece Xuper como servidor único.
+     * Al tocar un capítulo se intenta reproducir automáticamente en orden:
+     * Xuper → Xuper Pro → backend (latino/directo) → resto si fallan.
      */
     private fun onEpisodeClicked(episode: M3uChannel) {
         if (episode.url.isBlank()) {
@@ -518,73 +544,88 @@ class TmdbSeriesDetailActivity : AppCompatActivity() {
             return
         }
         val xuperRef = XuperProtocol.unwrap(episode.url)
+        val xuperProRef = XuperProProtocol.unwrapVod(episode.url)
         val xuperServer = xuperServers[episode.name]
-        if (xuperRef == null && xuperServer == null) {
-            playEpisodeSource(episode, episode)
+        val xuperProServer = xuperProServers[episode.name]
+
+        val attempts = ArrayList<M3uChannel>()
+        if (xuperServer != null) attempts.add(xuperServer)
+        else if (xuperRef != null) attempts.add(episode)
+        if (xuperProServer != null) attempts.add(xuperProServer)
+        else if (xuperProRef != null) attempts.add(episode)
+        // backend/directo siempre como opción final
+        if (xuperRef == null && xuperProRef == null) {
+            attempts.add(0, episode) // ya está en orden si no había refs? mejor añadir al final si queremos prioridad Xuper primero
+        } else {
+            attempts.add(episode)
+        }
+        // Reordenar: Xuper ya añadido primero, luego Pro, luego backend
+        val ordered = ArrayList<M3uChannel>()
+        if (xuperServer != null) ordered.add(xuperServer)
+        else if (xuperRef != null) ordered.add(episode.copy(url = XuperProtocol.wrap(xuperRef)))
+        if (xuperProServer != null) ordered.add(xuperProServer)
+        else if (xuperProRef != null) ordered.add(episode.copy(url = XuperProProtocol.wrapVod(xuperProRef)))
+        ordered.add(episode) // backend/directo al final
+        playEpisodeAuto(episode, ordered, 0)
+    }
+
+    private fun playEpisodeAuto(episode: M3uChannel, sources: List<M3uChannel>, index: Int) {
+        if (index >= sources.size) {
+            Toast.makeText(this, R.string.series_no_episodes, Toast.LENGTH_LONG).show()
             return
         }
-
-        val options = ArrayList<Pair<String, M3uChannel>>()
-        if (xuperRef == null) {
-            options += getString(R.string.server_direct) to episode
-        }
-        if (xuperServer != null) {
-            options += getString(R.string.xuper_server_name) to xuperServer
-        } else if (xuperRef != null) {
-            options += getString(R.string.xuper_server_name) to episode
-        }
-        if (options.size == 1) {
-            playEpisodeSource(episode, options[0].second)
-        } else {
-            AlertDialog.Builder(this)
-                .setTitle(getString(R.string.select_server, episode.name))
-                .setItems(options.map { it.first }.toTypedArray()) { _, which ->
-                    playEpisodeSource(episode, options[which].second)
+        val source = sources[index]
+        lifecycleScope.launch {
+            binding.seriesProgress.visibility = View.VISIBLE
+            try {
+                val xuperRef = XuperProtocol.unwrap(source.url)
+                if (xuperRef != null) {
+                    try {
+                        val playable = withContext(Dispatchers.IO) { xuper.resolve(xuperRef) }
+                        if (isFinishing) return@launch
+                        playServer(episode, playable.url, playable.headers)
+                        return@launch
+                    } catch (e: Exception) {
+                        Log.e("TvygXuper", "auto resolve episode falló idx=$index: ref=$xuperRef", e)
+                        if (isFinishing) return@launch
+                        playEpisodeAuto(episode, sources, index + 1)
+                        return@launch
+                    }
                 }
-                .setNegativeButton(android.R.string.cancel, null)
-                .show()
+                val xuperProRef = XuperProProtocol.unwrapVod(source.url)
+                if (xuperProRef != null) {
+                    try {
+                        val playable = withContext(Dispatchers.IO) { xuperPro.resolve(xuperProRef) }
+                        if (isFinishing) return@launch
+                        playServer(episode, playable.url, playable.headers)
+                        return@launch
+                    } catch (e: Exception) {
+                        Log.e("TvygXuperPro", "auto resolve episode falló idx=$index: ref=$xuperProRef", e)
+                        if (isFinishing) return@launch
+                        playEpisodeAuto(episode, sources, index + 1)
+                        return@launch
+                    }
+                }
+                // Backend/embed: tomar primera fuente extraída
+                val servers = withContext(Dispatchers.IO) {
+                    try {
+                        HttpExtractor.listServers(source.url, source.headers)
+                    } catch (e: Exception) {
+                        emptyList()
+                    }
+                }
+                if (isFinishing) return@launch
+                val pickUrl = servers.firstOrNull()?.url ?: source.url
+                playServer(episode, pickUrl, source.headers)
+            } finally {
+                binding.seriesProgress.visibility = View.GONE
+            }
         }
     }
 
-    /** Resuelve Xuper contra el portal o extrae las fuentes HTTP del backend. */
+    /** Resuelve Xuper contra el portal o extrae las fuentes HTTP del backend (fallback manual). */
     private fun playEpisodeSource(episode: M3uChannel, source: M3uChannel) {
-        lifecycleScope.launch {
-            // Xuper no es un embed HTTP: su URL es una referencia que hay que
-            // resolver contra el portal (track + CDN + cabeceras).
-            val xuperRef = XuperProtocol.unwrap(source.url)
-            if (xuperRef != null) {
-                binding.seriesProgress.visibility = View.VISIBLE
-                try {
-                    val playable = withContext(Dispatchers.IO) { xuper.resolve(xuperRef) }
-                    if (isFinishing) return@launch
-                    playServer(episode, playable.url, playable.headers)
-                } catch (e: Exception) {
-                    Log.e("TvygXuper", "resolve episode falló: ref=$xuperRef", e)
-                    // No se ocultan las temporadas: el resto de capítulos siguen válidos.
-                    if (!isFinishing) {
-                        Toast.makeText(this@TmdbSeriesDetailActivity, R.string.xuper_failed, Toast.LENGTH_LONG).show()
-                    }
-                } finally {
-                    binding.seriesProgress.visibility = View.GONE
-                }
-                return@launch
-            }
-
-            val servers = withContext(Dispatchers.IO) {
-                try {
-                    HttpExtractor.listServers(source.url, source.headers)
-                } catch (e: Exception) {
-                    emptyList()
-                }
-            }
-            if (isFinishing) return@launch
-
-            if (servers.size <= 1) {
-                playServer(episode, servers.firstOrNull()?.url ?: source.url)
-            } else {
-                showServerDialog(episode, source, servers)
-            }
-        }
+        playEpisodeAuto(episode, listOf(source), 0)
     }
 
     private fun showServerDialog(

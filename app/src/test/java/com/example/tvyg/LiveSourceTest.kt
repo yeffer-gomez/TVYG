@@ -17,21 +17,27 @@ class LiveSourceTest {
     @Test
     fun `xuper es una fuente virtual estable y va antes que la lista de fabrica`() {
         val xuper = Playlist.xuperLive("Xuper")
+        val xuperPro = Playlist.xuperProLive("Xuper Pro")
         val default = Playlist(id = "default-spa", name = "Predeterminada", url = "https://lista")
         val saved = Playlist(id = "guardada", name = "Guardada", url = "https://otra")
-        val sources = mergePlaylistSources(xuper, default, listOf(saved, default))
+        val sources = mergePlaylistSources(xuper, default, listOf(saved, default), xuperPro)
 
         assertTrue(xuper.isXuper)
         assertFalse(xuper.isXtream)
         assertFalse(xuper.isLocalFile)
+        assertTrue(xuperPro.isXuperPro)
+        assertTrue(xuperPro.isXuperFamily)
         assertNotEquals(default.id, xuper.id)
+        assertNotEquals(xuper.id, xuperPro.id)
         assertEquals(Playlist.XUPER_LIVE_ID, xuper.id)
-        assertEquals(listOf(xuper, default, saved), sources)
+        assertEquals(Playlist.XUPER_PRO_LIVE_ID, xuperPro.id)
+        assertEquals(listOf(xuper, xuperPro, default, saved), sources)
     }
 
     @Test
     fun `el tipo de xuper se conserva al releerlo de preferencias`() {
         assertEquals(PlaylistType.XUPER, PlaylistType.fromKey("XUPER"))
+        assertEquals(PlaylistType.XUPER_PRO, PlaylistType.fromKey("XUPER_PRO"))
         assertEquals(PlaylistType.XTREAM, PlaylistType.fromKey("XTREAM"))
         assertEquals(PlaylistType.M3U, PlaylistType.fromKey("desconocido"))
     }

@@ -24,6 +24,8 @@ import com.example.tvyg.tmdb.MovieDetails
 import com.example.tvyg.tmdb.TmdbClient
 import com.example.tvyg.xuper.XuperPlugin
 import com.example.tvyg.xuper.XuperProtocol
+import com.example.tvyg.xuperpro.XuperProPlugin
+import com.example.tvyg.xuperpro.XuperProProtocol
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -47,6 +49,7 @@ class TmdbMovieDetailActivity : AppCompatActivity() {
      *  lazy es imprescindible: durante la inicialización de campos de la Activity
      *  `this` todavía no tiene Context y `applicationContext` es null. */
     private val xuper: XuperPlugin by lazy { XuperPlugin(this) }
+    private val xuperPro: XuperProPlugin by lazy { XuperProPlugin(this) }
 
     /** Placeholder shimmer para las imágenes que siguen cargando. */
     private val shimmer = ShimmerDrawable()
@@ -343,7 +346,18 @@ class TmdbMovieDetailActivity : AppCompatActivity() {
                 } catch (e: Exception) {
                     null
                 }
-                backendChannels + listOfNotNull(xuperChannel)
+                val xuperProChannel = try {
+                    xuperPro.findMovie(movieName, movieOriginalName, movieYear)?.let { match ->
+                        M3uChannel(
+                            name = getString(R.string.xuper_pro_server_name),
+                            url = XuperProProtocol.wrapVod(match.ref),
+                            group = getString(R.string.xuper_pro_source_label)
+                        )
+                    }
+                } catch (e: Exception) {
+                    null
+                }
+                listOfNotNull(xuperChannel, xuperProChannel) + backendChannels
             }
             if (isFinishing) return
             if (channels.isEmpty()) {
@@ -431,6 +445,23 @@ class TmdbMovieDetailActivity : AppCompatActivity() {
                 }
                 return@launch
             }
+            val xuperProRef = XuperProProtocol.unwrapVod(server.url)
+            if (xuperProRef != null) {
+                binding.seriesProgress.visibility = View.VISIBLE
+                try {
+                    val playable = withContext(Dispatchers.IO) { xuperPro.resolve(xuperProRef) }
+                    if (isFinishing) return@launch
+                    playServer(server, playable.url, playable.headers)
+                } catch (e: Exception) {
+                    Log.e("TvygXuperPro", "resolve movie falló: ref=$xuperProRef", e)
+                    if (!isFinishing) {
+                        Toast.makeText(this@TmdbMovieDetailActivity, R.string.xuper_pro_failed, Toast.LENGTH_LONG).show()
+                    }
+                } finally {
+                    binding.seriesProgress.visibility = View.GONE
+                }
+                return@launch
+            }
 
             val servers = withContext(Dispatchers.IO) {
                 try {
@@ -465,27 +496,71 @@ class TmdbMovieDetailActivity : AppCompatActivity() {
         binding.playButton.setOnClickListener { onPlayClick() }
     }
 
-    /** Reproducir: con un solo servidor salta directo; con varios elige. */
+    /** Reproducir: inicia automáticamente (Xuper → Xuper Pro → Latino → resto). */
     private fun onPlayClick() {
         if (currentServers.isEmpty()) {
             showEmpty(getString(R.string.movie_no_servers))
             return
         }
-        if (currentServers.size == 1) {
-            onServerClicked(currentServers[0])
-        } else {
-            showServerPickerDialog()
-        }
+        playAutoFrom(0)
     }
 
-    private fun showServerPickerDialog() {
-        AlertDialog.Builder(this)
-            .setTitle(getString(R.string.select_source))
-            .setItems(currentServers.map { it.name }.toTypedArray()) { _, which ->
-                onServerClicked(currentServers[which])
+    private fun playAutoFrom(index: Int) {
+        if (index >= currentServers.size) {
+            Toast.makeText(this, R.string.movie_no_servers, Toast.LENGTH_LONG).show()
+            return
+        }
+        val server = currentServers[index]
+        lifecycleScope.launch {
+            binding.seriesProgress.visibility = View.VISIBLE
+            try {
+                val xuperRef = XuperProtocol.unwrap(server.url)
+                if (xuperRef != null) {
+                    try {
+                        val playable = withContext(Dispatchers.IO) { xuper.resolve(xuperRef) }
+                        if (isFinishing) return@launch
+                        playServer(server, playable.url, playable.headers)
+                        return@launch
+                    } catch (e: Exception) {
+                        Log.e("TvygXuper", "auto resolve movie falló idx=$index: ref=$xuperRef", e)
+                        if (isFinishing) return@launch
+                        playAutoFrom(index + 1)
+                        return@launch
+                    } finally {
+                        binding.seriesProgress.visibility = View.GONE
+                    }
+                }
+                val xuperProRef = XuperProProtocol.unwrapVod(server.url)
+                if (xuperProRef != null) {
+                    try {
+                        val playable = withContext(Dispatchers.IO) { xuperPro.resolve(xuperProRef) }
+                        if (isFinishing) return@launch
+                        playServer(server, playable.url, playable.headers)
+                        return@launch
+                    } catch (e: Exception) {
+                        Log.e("TvygXuperPro", "auto resolve movie falló idx=$index: ref=$xuperProRef", e)
+                        if (isFinishing) return@launch
+                        playAutoFrom(index + 1)
+                        return@launch
+                    } finally {
+                        binding.seriesProgress.visibility = View.GONE
+                    }
+                }
+                // Backend/embed: intentar extraer la primera fuente automáticamente
+                val options = withContext(Dispatchers.IO) {
+                    try {
+                        HttpExtractor.listServers(server.url, server.headers)
+                    } catch (e: Exception) {
+                        emptyList()
+                    }
+                }
+                if (isFinishing) return@launch
+                val pickUrl = options.firstOrNull()?.url ?: server.url
+                playServer(server, pickUrl, server.headers)
+            } finally {
+                binding.seriesProgress.visibility = View.GONE
             }
-            .setNegativeButton(android.R.string.cancel, null)
-            .show()
+        }
     }
 
     private fun playServer(

@@ -61,6 +61,16 @@ class PlaylistRepository(context: Context, private val section: Section = Sectio
         null
     }
 
+    /**
+     * Fuente adicional de TV en vivo de Xuper Pro. Convive con [xuperPlaylist]
+     * y tampoco se guarda como lista IPTV.
+     */
+    val xuperProPlaylist: Playlist? = if (section == Section.LIVE) {
+        Playlist.xuperProLive(appContext.getString(R.string.xuper_pro_playlist_name))
+    } else {
+        null
+    }
+
     fun isDefault(playlist: Playlist): Boolean = playlist.id == section.defaultId
 
     /** Las M3U de esta sección más todas las cuentas Xtream. */
@@ -71,7 +81,7 @@ class PlaylistRepository(context: Context, private val section: Section = Sectio
      * y las guardadas por el usuario, en ese orden y sin identificadores repetidos.
      */
     fun availablePlaylists(): List<Playlist> =
-        mergePlaylistSources(xuperPlaylist, defaultPlaylist, getPlaylists())
+        mergePlaylistSources(xuperPlaylist, defaultPlaylist, getPlaylists(), xuperProPlaylist)
 
     /** Añade una lista nueva (o actualiza la existente con la misma URL) y la devuelve. */
     fun addPlaylist(playlist: Playlist): Playlist {

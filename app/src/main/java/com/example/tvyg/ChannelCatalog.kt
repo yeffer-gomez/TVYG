@@ -19,6 +19,8 @@ import com.example.tvyg.tmdb.TmdbMetadata
 import com.example.tvyg.xuper.XuperLiveChannel
 import com.example.tvyg.xuper.XuperPlugin
 import com.example.tvyg.xuper.XuperProtocol
+import com.example.tvyg.xuperpro.XuperProPlugin
+import com.example.tvyg.xuperpro.XuperProProtocol
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -65,6 +67,7 @@ class ChannelCatalog(context: Context, val section: Section) {
     private val loader = PlaylistLoader(appContext, repository, section)
     private val epgRepository by lazy { EpgRepository(appContext) }
     private val xuper by lazy { XuperPlugin(appContext) }
+    private val xuperPro by lazy { XuperProPlugin(appContext) }
 
     /** Metadata TMDB persistida, solo tiene sentido en secciones VOD. */
     private val metadataStore = MovieMetadataStore(appContext)
@@ -171,6 +174,50 @@ class ChannelCatalog(context: Context, val section: Section) {
             M3uChannel(
                 name = channel.title,
                 url = XuperProtocol.wrapLive(channel.code),
+                logo = channel.logo,
+                group = groups.firstOrNull() ?: fallbackGroup,
+                number = channel.number.takeIf { it > 0 } ?: index + 1,
+                groups = groups
+            )
+        }
+    }
+
+    /** Equivalente a [loadXuperLive] para la fuente adicional Xuper Pro. */
+    suspend fun loadXuperProLive(force: Boolean = false): LoadedPlaylist {
+        if (section != Section.LIVE) return LoadedPlaylist(emptyList())
+
+        val live = withContext(Dispatchers.IO) { xuperPro.liveChannels(force) }
+        val channels = xuperProChannels(live)
+        setChannels(channels)
+        return LoadedPlaylist(channels)
+    }
+
+    /** Completa en segundo plano las categorías de Xuper Pro. */
+    suspend fun enrichXuperProLive(
+        onProgress: (List<M3uChannel>) -> Unit = {}
+    ): List<M3uChannel> {
+        if (section != Section.LIVE) return emptyList()
+
+        return withContext(Dispatchers.IO) {
+            val live = xuperPro.enrichLiveCategories { snapshot ->
+                val channels = xuperProChannels(snapshot)
+                withContext(Dispatchers.Main) {
+                    setChannels(channels)
+                    onProgress(channels)
+                }
+            }
+            xuperProChannels(live)
+        }
+    }
+
+    /** Traduce Xuper Pro a la identidad estable con prefijo propio. */
+    private fun xuperProChannels(live: List<XuperLiveChannel>): List<M3uChannel> {
+        val fallbackGroup = appContext.getString(R.string.xuper_pro_default_group)
+        return live.mapIndexed { index, channel ->
+            val groups = channel.groups.filter(String::isNotBlank).distinct()
+            M3uChannel(
+                name = channel.title,
+                url = XuperProProtocol.wrapLive(channel.code),
                 logo = channel.logo,
                 group = groups.firstOrNull() ?: fallbackGroup,
                 number = channel.number.takeIf { it > 0 } ?: index + 1,

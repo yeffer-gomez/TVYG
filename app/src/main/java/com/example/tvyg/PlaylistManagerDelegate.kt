@@ -66,7 +66,7 @@ class PlaylistManagerDelegate(
             menuInflater.inflate(R.menu.main_actions, menu)
             val playlist = catalog.selectedPlaylist()
             menu.findItem(R.id.action_delete).isEnabled =
-                playlist != null && !playlist.isXuper && !catalog.repository.isDefault(playlist)
+                playlist != null && !playlist.isXuperFamily && !catalog.repository.isDefault(playlist)
             menu.findItem(R.id.action_categories).isEnabled = catalog.categories.isNotEmpty()
             // La rejilla ya ofrece "Recientes" como chip: allí sobra en el menú.
             menu.findItem(R.id.action_recents).isVisible = supportsRecents
@@ -227,7 +227,7 @@ class PlaylistManagerDelegate(
 
     fun confirmDeleteSelected() {
         val playlist = catalog.selectedPlaylist() ?: return
-        if (playlist.isXuper) return
+        if (playlist.isXuperFamily) return
         if (catalog.repository.isDefault(playlist)) {
             Toast.makeText(activity, R.string.cannot_delete_default, Toast.LENGTH_SHORT).show()
             return
